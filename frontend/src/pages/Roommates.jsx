@@ -1,50 +1,78 @@
-import React, { useState, useMemo } from 'react';
-import { mockRoommates, DHAKA_AREAS } from '../data/mockData';
+import React, { useState, useEffect, useMemo } from 'react';
+import { DHAKA_AREAS, mockRoommates } from '../data/mockData';
+import { roommateService } from '../services/roommateService';
 import RoommateCard from '../components/RoommateCard';
 import EmptyState from '../components/common/EmptyState';
 import './Roommates.css';
 
+/**
+ * Roommates Component
+ * AI Roommate Matching for Dhaka (Weighted Cosine Similarity & KNN)
+ */
 const Roommates = () => {
+  const [roommates, setRoommates] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedArea, setSelectedArea] = useState('');
   const [selectedGender, setSelectedGender] = useState('any');
   const [smokingFilter, setSmokingFilter] = useState('any');
   const [requestCount, setRequestCount] = useState(0);
 
+  useEffect(() => {
+    let isMounted = true;
+    const fetchMatches = async () => {
+      setLoading(true);
+      try {
+        const res = await roommateService.getRoommateMatches({
+          area: selectedArea,
+          gender: selectedGender
+        });
+        if (isMounted) {
+          setRoommates(res.matches || mockRoommates);
+        }
+      } catch (e) {
+        if (isMounted) setRoommates(mockRoommates);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    fetchMatches();
+    return () => { isMounted = false; };
+  }, [selectedArea, selectedGender]);
+
   const handleRequestChange = (id, isSent) => {
     setRequestCount((prev) => (isSent ? prev + 1 : Math.max(0, prev - 1)));
+    if (isSent) {
+      roommateService.sendRequest(id, 'Hello, I saw your HomeMatch profile and would love to connect about flat sharing!');
+    }
   };
 
-  // Filter roommates based on search and selected traits
   const filteredRoommates = useMemo(() => {
-    return mockRoommates.filter((candidate) => {
-      // 1. Text Search
+    return roommates.filter((candidate) => {
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase().trim();
-        const matchesName = candidate.name.toLowerCase().includes(query);
-        const matchesOccupation = candidate.occupation.toLowerCase().includes(query);
-        const matchesInst = candidate.institution.toLowerCase().includes(query);
-        if (!matchesName && !matchesOccupation && !matchesInst) return false;
+        const matchesName = candidate.name?.toLowerCase().includes(query);
+        const matchesOcc = (candidate.occupation || '').toLowerCase().includes(query);
+        const matchesInst = (candidate.university || candidate.institution || '').toLowerCase().includes(query);
+        if (!matchesName && !matchesOcc && !matchesInst) return false;
       }
 
-      // 2. Area Filter
-      if (selectedArea && !candidate.preferredAreas.includes(selectedArea)) {
+      if (selectedArea && !(candidate.preferredAreas || []).includes(selectedArea)) {
         return false;
       }
 
-      // 3. Gender Filter
       if (selectedGender !== 'any' && candidate.gender !== selectedGender) {
         return false;
       }
 
-      // 4. Smoking Filter
-      if (smokingFilter === 'non_smoker' && candidate.smoking !== 'non_smoker') {
+      if (smokingFilter === 'non_smoker' && (candidate.habits?.smoking !== 'non_smoker' && candidate.smoking !== 'non_smoker')) {
         return false;
       }
 
       return true;
     });
-  }, [searchQuery, selectedArea, selectedGender, smokingFilter]);
+  }, [roommates, searchQuery, selectedArea, selectedGender, smokingFilter]);
 
   const handleResetFilters = () => {
     setSearchQuery('');
@@ -55,38 +83,57 @@ const Roommates = () => {
 
   return (
     <div className="roommates-page">
-      {/* Hero Banner */}
+      {/* Top Hero Banner */}
       <section className="roommates-hero">
-        <div className="container">
+        <div className="container roommates-hero-container">
           <div className="roommates-hero-content">
-            <span className="badge badge-secondary">&#9889; AI Weighted Matching Engine</span>
-            <h1 className="roommates-title">Find Compatible Roommates in Dhaka</h1>
-            <p className="roommates-sub">
-              Match with university students and job holders based on lifestyle habits: smoking (30%), cleanliness (25%), sleep routine (20%), budget (15%), and cooking (10%).
+            <span className="roommates-badge">Dhaka Flatmate Matcher</span>
+            <h1 className="roommates-hero-title">
+              Find Compatible Roommates Across Dhaka
+            </h1>
+            <p className="roommates-hero-desc">
+              Match lifestyle habits, study routines, and budgets with university students and bachelors in Dhaka.
             </p>
+          </div>
 
-            {/* Quick Algorithm Insight Banner */}
-            <div className="algorithm-weights-badge">
-              <span className="weight-item">🚭 Smoking: 30%</span>
-              <span className="weight-item">🧼 Cleanliness: 25%</span>
-              <span className="weight-item">🌙 Sleep Time: 20%</span>
-              <span className="weight-item">💰 Budget: 15%</span>
-              <span className="weight-item">🍳 Cooking: 10%</span>
+          {/* AI Match Weights Overview */}
+          <div className="weights-info-card card">
+            <h3 className="weights-title">Weighted Match Factors</h3>
+            <div className="weights-grid-list">
+              <div className="weight-item">
+                <span className="weight-dot dot-smoking"></span>
+                <span>Smoking: <strong>30%</strong></span>
+              </div>
+              <div className="weight-item">
+                <span className="weight-dot dot-cleanliness"></span>
+                <span>Cleanliness: <strong>25%</strong></span>
+              </div>
+              <div className="weight-item">
+                <span className="weight-dot dot-sleep"></span>
+                <span>Sleep Hours: <strong>20%</strong></span>
+              </div>
+              <div className="weight-item">
+                <span className="weight-dot dot-budget"></span>
+                <span>Budget &amp; Area: <strong>15%</strong></span>
+              </div>
+              <div className="weight-item">
+                <span className="weight-dot dot-cooking"></span>
+                <span>Cooking &amp; Guests: <strong>10%</strong></span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Main Content Area */}
+      {/* Main Filter & Grid Container */}
       <div className="container roommates-content-layout">
-        {/* Filter Controls Bar */}
+        {/* Horizontal Filters Bar */}
         <div className="roommates-filters-bar card">
-          {/* Search Query */}
           <div className="filter-item-search">
             <span className="search-icon">🔍</span>
             <input
               type="text"
-              placeholder="Search by name, university (NSU, BRACU, DU)..."
+              placeholder="Search by name, university, or profession..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="roommate-search-input"
@@ -94,16 +141,16 @@ const Roommates = () => {
             {searchQuery && (
               <button
                 type="button"
-                className="clear-btn"
+                className="clear-search-btn"
                 onClick={() => setSearchQuery('')}
+                title="Clear search"
               >
                 ✕
               </button>
             )}
           </div>
 
-          {/* Area Filter */}
-          <div className="filter-item">
+          <div className="filter-dropdowns-group">
             <select
               value={selectedArea}
               onChange={(e) => setSelectedArea(e.target.value)}
@@ -111,84 +158,77 @@ const Roommates = () => {
             >
               <option value="">All Dhaka Areas</option>
               {DHAKA_AREAS.map((area) => (
-                <option key={area} value={area}>{area}</option>
+                <option key={area} value={area}>
+                  {area}
+                </option>
               ))}
             </select>
-          </div>
 
-          {/* Gender Filter */}
-          <div className="filter-item">
             <select
               value={selectedGender}
               onChange={(e) => setSelectedGender(e.target.value)}
               className="filter-select-input"
             >
               <option value="any">Any Gender</option>
-              <option value="male">Male Roommates Only</option>
-              <option value="female">Female Roommates Only</option>
+              <option value="male">Male Flatmates</option>
+              <option value="female">Female Flatmates</option>
             </select>
-          </div>
 
-          {/* Smoking Filter */}
-          <div className="filter-item">
             <select
               value={smokingFilter}
               onChange={(e) => setSmokingFilter(e.target.value)}
               className="filter-select-input"
             >
               <option value="any">Smoking: Any</option>
-              <option value="non_smoker">Strict Non-Smoker Only</option>
+              <option value="non_smoker">Non-Smoker Only</option>
             </select>
-          </div>
 
-          {/* Reset Action */}
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm reset-all-btn"
-            onClick={handleResetFilters}
-          >
-            Reset Filters
-          </button>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm reset-all-btn"
+              onClick={handleResetFilters}
+            >
+              Reset Filters
+            </button>
+          </div>
         </div>
 
-        {/* Results Header */}
+        {/* Counter and Results Header */}
         <div className="roommates-meta-row">
-          <span className="results-count-text">
-            Showing <strong>{filteredRoommates.length}</strong> compatible candidates in Dhaka
-          </span>
+          <h2 className="results-count-heading">
+            {loading ? 'Finding Compatible Roommates...' : `${filteredRoommates.length} Compatible Roommates Found`}
+          </h2>
           {requestCount > 0 && (
             <span className="badge badge-success">
-              ✓ {requestCount} Roommate {requestCount === 1 ? 'Request' : 'Requests'} Sent
+              ✓ {requestCount} Connection {requestCount === 1 ? 'Request' : 'Requests'} Sent
             </span>
           )}
         </div>
 
         {/* Roommates Grid */}
-        {filteredRoommates.length > 0 ? (
+        {loading ? (
+          <div className="loading-state-wrapper">
+            <div className="spinner"></div>
+            <p className="text-muted">Loading compatibility matches...</p>
+          </div>
+        ) : filteredRoommates.length > 0 ? (
           <div className="roommates-grid">
             {filteredRoommates.map((candidate) => (
               <RoommateCard
                 key={candidate.id}
                 roommate={candidate}
+                candidate={candidate}
                 onSendRequest={handleRequestChange}
               />
             ))}
           </div>
         ) : (
-          <div className="roommates-empty-card card">
-            <div className="empty-emoji">👥</div>
-            <h3>No compatible roommates found</h3>
-            <p>
-              Try clearing specific neighborhood or smoking filters to explore more candidates across Dhaka.
-            </p>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={handleResetFilters}
-            >
-              Reset Roommate Filters
-            </button>
-          </div>
+          <EmptyState
+            title="No Matching Roommates Found"
+            message="No flatmates currently match your exact filters. Try broadening your area or gender selection."
+            actionText="Clear All Filters"
+            onAction={handleResetFilters}
+          />
         )}
       </div>
     </div>

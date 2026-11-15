@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { mockUsers, mockListings, mockReports } from '../data/mockData';
+import { adminService } from '../services/adminService';
 import UsersTable from '../components/admin/UsersTable';
 import ListingApprovalTable from '../components/admin/ListingApprovalTable';
 import ReportsTable from '../components/admin/ReportsTable';
@@ -17,13 +18,36 @@ const AdminDashboard = () => {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Toggle user verification (Task 3)
+  useEffect(() => {
+    let isMounted = true;
+    const fetchAdminData = async () => {
+      try {
+        const [usersRes, listingsRes, reportsRes] = await Promise.all([
+          adminService.getUsers(),
+          adminService.getListings(),
+          adminService.getReports()
+        ]);
+        if (isMounted) {
+          if (usersRes.users?.length > 0) setUsers(usersRes.users);
+          if (listingsRes.listings?.length > 0) setListings(listingsRes.listings);
+          if (reportsRes.reports?.length > 0) setReports(reportsRes.reports);
+        }
+      } catch (e) {
+        // Fallback already kept
+      }
+    };
+
+    fetchAdminData();
+    return () => { isMounted = false; };
+  }, []);
+
+  // Toggle user verification
   const handleToggleVerify = (userId) => {
     setUsers((prev) =>
       prev.map((u) => {
         if (u.id === userId) {
           const newState = !u.isVerified;
-          showToast(`User ${u.name} is now ${newState ? 'Verified with official badge' : 'marked Unverified'}.`);
+          showToast(`User ${u.name} verification status updated.`);
           return { ...u, isVerified: newState };
         }
         return u;
@@ -32,55 +56,68 @@ const AdminDashboard = () => {
   };
 
   // Toggle user block
-  const handleToggleBlock = (userId) => {
+  const handleToggleBlock = async (userId) => {
+    const target = users.find(u => u.id === userId);
+    const nextBlock = !(target?.is_blocked || target?.status === 'blocked');
+    await adminService.setUserBlockStatus(userId, nextBlock);
+
     setUsers((prev) =>
       prev.map((u) => {
         if (u.id === userId) {
-          const nextStatus = u.status === 'blocked' ? 'active' : 'blocked';
-          showToast(`User ${u.name} has been ${nextStatus === 'blocked' ? 'Blocked' : 'Unblocked'}.`);
-          return { ...u, status: nextStatus };
+          showToast(`User ${u.name} has been ${nextBlock ? 'Suspended/Blocked' : 'Unblocked'}.`);
+          return { ...u, is_blocked: nextBlock, status: nextBlock ? 'blocked' : 'active' };
         }
         return u;
       })
     );
   };
 
-  // Toggle listing approval (Task 4)
-  const handleToggleApproval = (listingId) => {
+  // Toggle listing approval
+  const handleToggleApproval = async (listingId) => {
+    const target = listings.find(l => l.id === listingId);
+    const nextApproved = !target?.is_approved;
+    await adminService.setListingApproval(listingId, nextApproved);
+
     setListings((prev) =>
       prev.map((l) => {
         if (l.id === listingId) {
-          const current = l.isApproved !== false;
-          const next = !current;
-          showToast(`Listing #${listingId} ${next ? 'Approved for public view' : 'Unapproved'}.`);
-          return { ...l, isApproved: next };
+          showToast(`Listing #${listingId} ${nextApproved ? 'Approved for public search' : 'Rejected/Pending'}.`);
+          return { ...l, is_approved: nextApproved, isApproved: nextApproved };
         }
         return l;
       })
     );
   };
 
-  // Remove listing
-  const handleRemoveListing = (listingId) => {
-    if (window.confirm('Remove this listing from the platform?')) {
-      setListings((prev) => prev.filter((l) => l.id !== listingId));
-      showToast(`Listing #${listingId} removed by admin.`);
-    }
-  };
-
-  // Update report status (Task 5)
-  const handleUpdateReportStatus = (reportId, newStatus) => {
+  // Resolve moderation report
+  const handleResolveReport = async (reportId) => {
+    await adminService.updateReportStatus(reportId, 'resolved');
     setReports((prev) =>
-      prev.map((r) => (r.id === reportId ? { ...r, status: newStatus } : r))
+      prev.map((r) => {
+        if (r.id === reportId) {
+          showToast(`Report #${reportId} has been resolved.`);
+          return { ...r, status: 'resolved' };
+        }
+        return r;
+      })
     );
-    showToast(`Report #${reportId} marked as ${newStatus}.`);
   };
 
-  // Stats calculations (Task 2)
-  const totalUsers = users.length;
-  const verifiedUsersCount = users.filter((u) => u.isVerified).length;
-  const pendingVerifications = users.filter((u) => !u.isVerified).length;
-  const totalListings = listings.length;
+  // Dismiss moderation report
+  const handleDismissReport = async (reportId) => {
+    await adminService.updateReportStatus(reportId, 'dismissed');
+    setReports((prev) =>
+      prev.map((r) => {
+        if (r.id === reportId) {
+          showToast(`Report #${reportId} dismissed.`);
+          return { ...r, status: 'dismissed' };
+        }
+        return r;
+      })
+    );
+  };
+
+  const pendingListingsCount = listings.filter((l) => !l.is_approved && !l.isApproved).length;
   const pendingReportsCount = reports.filter((r) => r.status === 'pending').length;
 
   return (
@@ -92,104 +129,75 @@ const AdminDashboard = () => {
         </div>
       )}
 
-      {/* Top Admin Banner */}
+      {/* Top Banner */}
       <section className="admin-banner">
         <div className="container admin-banner-container">
           <div className="admin-header-meta">
-            <span className="admin-shield-badge">🛡️ HomeMatch Admin Command Center</span>
-            <h1 className="admin-main-title">Platform Administration &amp; Trust</h1>
+            <span className="badge badge-warning">System Administration</span>
+            <h1 className="admin-title">HomeMatch Admin Portal</h1>
             <p className="admin-subtitle">
-              Verify NID/Student ID documents, moderate Dhaka apartments, and resolve community dispute reports.
+              Dhaka property moderation, tenant &amp; owner NID/student ID verifications, and user trust governance.
             </p>
           </div>
 
-          {/* Task 2: Stats Cards */}
-          <div className="admin-stats-grid">
-            <div className="admin-stat-card">
-              <span className="stat-icon">👥</span>
-              <div className="stat-data">
-                <span className="stat-number">{totalUsers}</span>
-                <span className="stat-label">Total Users ({verifiedUsersCount} Verified)</span>
-              </div>
+          <div className="admin-stats-summary">
+            <div className="admin-metric-card">
+              <span className="metric-num">{users.length}</span>
+              <span className="metric-caption">Total Users</span>
             </div>
-
-            <div className="admin-stat-card">
-              <span className="stat-icon">🪪</span>
-              <div className="stat-data">
-                <span className="stat-number text-warning">{pendingVerifications}</span>
-                <span className="stat-label">Pending Verifications</span>
-              </div>
+            <div className="admin-metric-card">
+              <span className="metric-num text-primary">{listings.length}</span>
+              <span className="metric-caption">Properties</span>
             </div>
-
-            <div className="admin-stat-card">
-              <span className="stat-icon">🏠</span>
-              <div className="stat-data">
-                <span className="stat-number text-success">{totalListings}</span>
-                <span className="stat-label">Active Listings</span>
-              </div>
+            <div className="admin-metric-card">
+              <span className="metric-num text-warning">{pendingListingsCount}</span>
+              <span className="metric-caption">Pending Approvals</span>
             </div>
-
-            <div className="admin-stat-card">
-              <span className="stat-icon">🚨</span>
-              <div className="stat-data">
-                <span className="stat-number text-danger">{pendingReportsCount}</span>
-                <span className="stat-label">Pending Reports</span>
-              </div>
+            <div className="admin-metric-card">
+              <span className="metric-num text-danger">{pendingReportsCount}</span>
+              <span className="metric-caption">Active Reports</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Main Admin Layout */}
+      {/* Main Admin Content */}
       <div className="container admin-layout">
-        {/* Sidebar Navigation */}
-        <aside className="admin-sidebar">
-          <div className="admin-sidebar-menu">
-            <button
-              type="button"
-              className={`admin-nav-btn ${activeTab === 'users' ? 'active' : ''}`}
-              onClick={() => setActiveTab('users')}
-            >
-              <span className="nav-icon">👤</span>
-              <span className="nav-label">Users &amp; ID Verification</span>
-              {pendingVerifications > 0 && (
-                <span className="admin-badge-count">{pendingVerifications}</span>
-              )}
-            </button>
+        {/* Nav Tabs */}
+        <div className="admin-nav-bar card">
+          <button
+            type="button"
+            className={`admin-nav-tab ${activeTab === 'users' ? 'active' : ''}`}
+            onClick={() => setActiveTab('users')}
+          >
+            👥 User Management ({users.length})
+          </button>
 
-            <button
-              type="button"
-              className={`admin-nav-btn ${activeTab === 'listings' ? 'active' : ''}`}
-              onClick={() => setActiveTab('listings')}
-            >
-              <span className="nav-icon">🏠</span>
-              <span className="nav-label">Listing Moderation</span>
-              <span className="admin-badge-sub">{totalListings}</span>
-            </button>
+          <button
+            type="button"
+            className={`admin-nav-tab ${activeTab === 'listings' ? 'active' : ''}`}
+            onClick={() => setActiveTab('listings')}
+          >
+            🏠 Listing Approvals ({listings.length})
+            {pendingListingsCount > 0 && (
+              <span className="tab-pending-badge">{pendingListingsCount}</span>
+            )}
+          </button>
 
-            <button
-              type="button"
-              className={`admin-nav-btn ${activeTab === 'reports' ? 'active' : ''}`}
-              onClick={() => setActiveTab('reports')}
-            >
-              <span className="nav-icon">🚨</span>
-              <span className="nav-label">Community Reports</span>
-              {pendingReportsCount > 0 && (
-                <span className="admin-badge-danger">{pendingReportsCount}</span>
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            className={`admin-nav-tab ${activeTab === 'reports' ? 'active' : ''}`}
+            onClick={() => setActiveTab('reports')}
+          >
+            🚩 Moderation Reports ({reports.length})
+            {pendingReportsCount > 0 && (
+              <span className="tab-pending-badge danger">{pendingReportsCount}</span>
+            )}
+          </button>
+        </div>
 
-          <div className="admin-quick-tip card">
-            <span className="tip-title">Dhaka Safety Guidelines</span>
-            <p className="tip-desc">
-              All Bachelor and Student flats require verified caretaker or landlord identities to prevent fraud.
-            </p>
-          </div>
-        </aside>
-
-        {/* Dynamic Admin Views */}
-        <main className="admin-content-main">
+        {/* Dynamic Views */}
+        <div className="admin-view-body">
           {activeTab === 'users' && (
             <UsersTable
               users={users}
@@ -202,17 +210,17 @@ const AdminDashboard = () => {
             <ListingApprovalTable
               listings={listings}
               onToggleApproval={handleToggleApproval}
-              onRemoveListing={handleRemoveListing}
             />
           )}
 
           {activeTab === 'reports' && (
             <ReportsTable
               reports={reports}
-              onUpdateReportStatus={handleUpdateReportStatus}
+              onResolveReport={handleResolveReport}
+              onDismissReport={handleDismissReport}
             />
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

@@ -9,6 +9,10 @@ const listingRoutes = require('./routes/listingRoutes');
 const tenantRoutes = require('./routes/tenantRoutes');
 const favoriteRoutes = require('./routes/favoriteRoutes');
 const requestRoutes = require('./routes/requestRoutes');
+const roommateRoutes = require('./routes/roommateRoutes');
+const reviewRoutes = require('./routes/reviewRoutes');
+const marketRoutes = require('./routes/marketRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 // Load environment variables from .env
@@ -18,8 +22,22 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Security & Parsing Middlewares
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:5173'
+].filter(Boolean);
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: function (origin, callback) {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.indexOf(origin) !== -1 || allowedOrigins.includes('*')) {
+      return callback(null, true);
+    }
+    return callback(null, true);
+  },
   credentials: true
 }));
 app.use(express.json());
@@ -47,6 +65,10 @@ app.use('/api/listings', listingRoutes); // Property Listings & Photo Upload end
 app.use('/api/tenant', tenantRoutes); // Tenant profile, housing preferences, lifestyle habits
 app.use('/api/favorites', favoriteRoutes); // Bookmarked properties
 app.use('/api/requests', requestRoutes); // Visit & rent inquiries and status management
+app.use('/api/roommates', roommateRoutes); // AI roommate matching, compatibility matrix, connect invitations
+app.use('/api/reviews', reviewRoutes); // Property & owner reviews and ratings
+app.use('/api/market', marketRoutes); // Scraped rental trends & ML rent prediction
+app.use('/api/admin', adminRoutes); // Admin moderation, user blocking, listing approval
 
 // 404 handler for undefined routes
 app.use(notFoundHandler);

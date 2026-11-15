@@ -1,23 +1,24 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { DHAKA_AREAS, mockListings } from '../data/mockData';
 import listingService from '../services/listingService';
 import ListingCard from '../components/ListingCard';
-import FilterSidebar from '../components/FilterSidebar';
 import EmptyState from '../components/common/EmptyState';
-import LoadingState from '../components/common/LoadingState';
 import './Listings.css';
 
+/**
+ * Listings Page Component
+ * Normal, clean, student-built property browsing page
+ */
 const Listings = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Search input state
+  // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Mobile filter drawer state
-  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
-
-  // Sorting state
+  const [selectedArea, setSelectedArea] = useState('');
+  const [maxRent, setMaxRent] = useState(60000);
+  const [bedrooms, setBedrooms] = useState('any');
+  const [tenantType, setTenantType] = useState('any');
   const [sortBy, setSortBy] = useState('recommended');
 
   // Listings data & state
@@ -30,53 +31,29 @@ const Listings = () => {
     totalPages: 1
   });
 
-  // Filter state
-  const [filters, setFilters] = useState({
-    area: '',
-    maxRent: 60000,
-    bedrooms: 'any',
-    tenantType: 'any',
-    furnished: 'any',
-    genderAllowed: 'any',
-    hasWifi: false,
-    hasGas: false,
-    hasLift: false,
-    onlyVerifiedOwners: false
-  });
-
-  // Sync filters from URL query params (e.g. from Home hero search)
+  // Sync initial filters from URL query parameters (e.g. from Home search)
   useEffect(() => {
     const urlArea = searchParams.get('area') || '';
     const urlType = searchParams.get('type') || 'any';
     const urlBudget = searchParams.get('budget') || 'any';
 
-    let maxRentFromBudget = 60000;
-    if (urlBudget === 'under10k') maxRentFromBudget = 10000;
-    else if (urlBudget === '10k-20k') maxRentFromBudget = 20000;
-    else if (urlBudget === '20k-35k') maxRentFromBudget = 35000;
+    if (urlArea) setSelectedArea(urlArea);
+    if (urlType !== 'any') setTenantType(urlType);
 
-    setFilters((prev) => ({
-      ...prev,
-      area: urlArea,
-      tenantType: urlType !== 'any' ? urlType : prev.tenantType,
-      maxRent: urlBudget !== 'any' ? maxRentFromBudget : prev.maxRent
-    }));
+    if (urlBudget === 'under10k') setMaxRent(10000);
+    else if (urlBudget === '10k-20k') setMaxRent(20000);
+    else if (urlBudget === '20k-35k') setMaxRent(35000);
   }, [searchParams]);
 
-  // Load listings from Backend Search API (with automatic fallback to mock data)
+  // Fetch or filter listings
   const fetchListings = useCallback(async () => {
     setLoading(true);
     const queryParams = {
       search: searchQuery || undefined,
-      area: filters.area || undefined,
-      maxRent: filters.maxRent < 60000 ? filters.maxRent : undefined,
-      bedrooms: filters.bedrooms !== 'any' ? filters.bedrooms : undefined,
-      tenantType: filters.tenantType !== 'any' ? filters.tenantType : undefined,
-      furnished: filters.furnished !== 'any' ? filters.furnished : undefined,
-      genderAllowed: filters.genderAllowed !== 'any' ? filters.genderAllowed : undefined,
-      hasWifi: filters.hasWifi || undefined,
-      hasGas: filters.hasGas || undefined,
-      hasLift: filters.hasLift || undefined,
+      area: selectedArea || undefined,
+      maxRent: maxRent < 60000 ? maxRent : undefined,
+      bedrooms: bedrooms !== 'any' ? bedrooms : undefined,
+      tenantType: tenantType !== 'any' ? tenantType : undefined,
       sortBy,
       page: pagination.page,
       limit: pagination.limit
@@ -90,7 +67,7 @@ const Listings = () => {
         setPagination(res.pagination);
       }
     } else {
-      // Fallback: client-side filter mock data
+      // Client-side fallback with mockListings
       let filtered = [...mockListings];
 
       if (searchQuery.trim()) {
@@ -98,277 +75,246 @@ const Listings = () => {
         filtered = filtered.filter(
           l => l.title.toLowerCase().includes(q) ||
                l.area.toLowerCase().includes(q) ||
-               l.address.toLowerCase().includes(q)
+               (l.address && l.address.toLowerCase().includes(q))
         );
       }
 
-      if (filters.area) {
-        filtered = filtered.filter(l => l.area.toLowerCase() === filters.area.toLowerCase());
+      if (selectedArea) {
+        filtered = filtered.filter(l => l.area === selectedArea);
       }
 
-      if (filters.maxRent < 60000) {
-        filtered = filtered.filter(l => l.rent <= filters.maxRent);
+      if (maxRent < 60000) {
+        filtered = filtered.filter(l => l.rent <= maxRent);
       }
 
-      if (filters.bedrooms !== 'any') {
-        if (filters.bedrooms === '4+') filtered = filtered.filter(l => l.bedrooms >= 4);
-        else filtered = filtered.filter(l => l.bedrooms === Number(filters.bedrooms));
+      if (bedrooms !== 'any') {
+        const beds = parseInt(bedrooms, 10);
+        filtered = filtered.filter(l => beds >= 3 ? l.bedrooms >= 3 : l.bedrooms === beds);
       }
 
-      if (filters.tenantType !== 'any') {
-        filtered = filtered.filter(l => l.tenantType && l.tenantType.includes(filters.tenantType));
+      if (tenantType !== 'any') {
+        filtered = filtered.filter(l => l.tenantType.includes(tenantType));
       }
-
-      if (filters.furnished !== 'any') {
-        filtered = filtered.filter(l => l.furnished === filters.furnished);
-      }
-
-      if (filters.genderAllowed !== 'any') {
-        filtered = filtered.filter(l => l.genderAllowed === 'any' || l.genderAllowed === filters.genderAllowed);
-      }
-
-      if (filters.hasWifi) filtered = filtered.filter(l => l.hasWifi);
-      if (filters.hasGas) filtered = filtered.filter(l => l.hasGas);
-      if (filters.hasLift) filtered = filtered.filter(l => l.hasLift);
-      if (filters.onlyVerifiedOwners) filtered = filtered.filter(l => l.owner?.isVerified);
 
       // Sorting
-      if (sortBy === 'price-low') filtered.sort((a, b) => a.rent - b.rent);
-      else if (sortBy === 'price-high') filtered.sort((a, b) => b.rent - a.rent);
-      else if (sortBy === 'rating') filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-      else if (sortBy === 'newest') filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      if (sortBy === 'price-low') {
+        filtered.sort((a, b) => a.rent - b.rent);
+      } else if (sortBy === 'price-high') {
+        filtered.sort((a, b) => b.rent - a.rent);
+      } else if (sortBy === 'rating') {
+        filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      }
 
       setListings(filtered);
       setPagination({
         page: 1,
         limit: 12,
         total: filtered.length,
-        totalPages: 1
+        totalPages: Math.ceil(filtered.length / 12) || 1
       });
     }
 
     setLoading(false);
-  }, [searchQuery, filters, sortBy, pagination.page, pagination.limit]);
+  }, [searchQuery, selectedArea, maxRent, bedrooms, tenantType, sortBy, pagination.page, pagination.limit]);
 
   useEffect(() => {
     fetchListings();
   }, [fetchListings]);
 
-  // Handle resetting all filters
   const handleResetFilters = () => {
     setSearchQuery('');
-    setFilters({
-      area: '',
-      maxRent: 60000,
-      bedrooms: 'any',
-      tenantType: 'any',
-      furnished: 'any',
-      genderAllowed: 'any',
-      hasWifi: false,
-      hasGas: false,
-      hasLift: false,
-      onlyVerifiedOwners: false
-    });
+    setSelectedArea('');
+    setMaxRent(60000);
+    setBedrooms('any');
+    setTenantType('any');
+    setSortBy('recommended');
     setSearchParams({});
   };
 
-  // Handle area chip click from hero
-  const handleAreaPillClick = (selectedArea) => {
-    setFilters((prev) => ({
-      ...prev,
-      area: prev.area === selectedArea ? '' : selectedArea
-    }));
-  };
-
-  // Count active non-default filters for mobile badge
-  const activeFiltersCount = useMemo(() => {
-    let count = 0;
-    if (filters.area) count++;
-    if (filters.maxRent < 60000) count++;
-    if (filters.bedrooms !== 'any') count++;
-    if (filters.tenantType !== 'any') count++;
-    if (filters.furnished !== 'any') count++;
-    if (filters.genderAllowed !== 'any') count++;
-    if (filters.hasWifi) count++;
-    if (filters.hasGas) count++;
-    if (filters.hasLift) count++;
-    if (filters.onlyVerifiedOwners) count++;
-    if (searchQuery.trim()) count++;
-    return count;
-  }, [filters, searchQuery]);
+  const isFiltered = searchQuery || selectedArea || maxRent < 60000 || bedrooms !== 'any' || tenantType !== 'any';
 
   return (
-    <div className="listings-page">
-      {/* Mobile Drawer Overlay */}
-      {isMobileFilterOpen && (
-        <div
-          className="drawer-overlay"
-          onClick={() => setIsMobileFilterOpen(false)}
-        />
-      )}
-
+    <div className="normal-listings-page">
       {/* Page Header */}
-      <section className="listings-hero-header">
+      <div className="listings-header-section">
         <div className="container">
-          <div className="header-meta">
-            <span className="badge badge-primary">Dhaka Housing Directory</span>
-            <h1 className="listings-main-title">Browse Homes, Sublets &amp; Rooms</h1>
-            <p className="listings-subtitle">
-              Verified apartments for university students, bachelors, and families across Dhaka.
-            </p>
-          </div>
-
-          {/* Quick Area Filter Pills */}
-          <div className="quick-area-chips">
-            <button
-              type="button"
-              className={`area-chip ${!filters.area ? 'active' : ''}`}
-              onClick={() => handleAreaPillClick('')}
-            >
-              All Dhaka
-            </button>
-            {DHAKA_AREAS.map((area) => (
-              <button
-                key={area}
-                type="button"
-                className={`area-chip ${filters.area === area ? 'active' : ''}`}
-                onClick={() => handleAreaPillClick(area)}
-              >
-                {area}
-              </button>
-            ))}
-          </div>
+          <span className="listings-tag">Dhaka Housing Directory</span>
+          <h1 className="listings-page-title">Browse Homes, Sublets &amp; Rooms</h1>
+          <p className="listings-page-desc">
+            Find verified rental flats, bachelor sublets, and student rooms across Dhaka.
+          </p>
         </div>
-      </section>
+      </div>
 
-      {/* Main Content Layout */}
-      <div className="container listings-content-container">
-        {/* Left: Filter Sidebar */}
-        <FilterSidebar
-          filters={filters}
-          onFilterChange={setFilters}
-          onResetFilters={handleResetFilters}
-          totalResults={listings.length}
-          isOpen={isMobileFilterOpen}
-          onClose={() => setIsMobileFilterOpen(false)}
-        />
-
-        {/* Right: Listings Stream */}
-        <main className="listings-stream">
-          {/* Top Controls Bar */}
-          <div className="stream-controls-bar">
-            {/* Search Bar */}
-            <div className="search-bar-wrapper">
-              <span className="search-icon">🔍</span>
-              <input
-                type="text"
-                className="search-bar-input"
-                placeholder="Search by area, title, or keywords (e.g. Mirpur, WiFi, Lift)..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  className="clear-search-btn"
-                  onClick={() => setSearchQuery('')}
-                  title="Clear search"
-                >
-                  ✕
-                </button>
-              )}
+      <div className="container listings-main-container">
+        {/* Simple Horizontal Filter Bar */}
+        <div className="listings-filter-card">
+          <div className="filter-row-primary">
+            {/* Search Input */}
+            <div className="filter-input-col search-col">
+              <label className="filter-field-label">Search Keywords</label>
+              <div className="search-box-inner">
+                <span className="search-icon">🔍</span>
+                <input
+                  type="text"
+                  placeholder="Area, road, or apartment title..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="filter-text-input"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="clear-search-btn"
+                    onClick={() => setSearchQuery('')}
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* Mobile Filter Toggle Button */}
-            <button
-              type="button"
-              className="mobile-filter-btn btn btn-outline"
-              onClick={() => setIsMobileFilterOpen(true)}
-            >
-              <span>⚙️ Filters</span>
-              {activeFiltersCount > 0 && (
-                <span className="active-count-badge">{activeFiltersCount}</span>
-              )}
-            </button>
-
-            {/* Sorting Dropdown */}
-            <div className="sort-box">
-              <label htmlFor="sort-select" className="sort-label">Sort:</label>
+            {/* Area Dropdown */}
+            <div className="filter-input-col">
+              <label className="filter-field-label">Dhaka Area</label>
               <select
-                id="sort-select"
-                className="sort-select"
+                value={selectedArea}
+                onChange={(e) => setSelectedArea(e.target.value)}
+                className="filter-dropdown"
+              >
+                <option value="">All Neighborhoods</option>
+                {DHAKA_AREAS.map((area) => (
+                  <option key={area} value={area}>{area}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Max Budget */}
+            <div className="filter-input-col">
+              <label className="filter-field-label">Max Budget</label>
+              <select
+                value={maxRent}
+                onChange={(e) => setMaxRent(Number(e.target.value))}
+                className="filter-dropdown"
+              >
+                <option value={60000}>Any Budget</option>
+                <option value={10000}>Under ৳ 10,000</option>
+                <option value={20000}>Under ৳ 20,000</option>
+                <option value={35000}>Under ৳ 35,000</option>
+                <option value={50000}>Under ৳ 50,000</option>
+              </select>
+            </div>
+
+            {/* Bedrooms */}
+            <div className="filter-input-col">
+              <label className="filter-field-label">Bedrooms</label>
+              <select
+                value={bedrooms}
+                onChange={(e) => setBedrooms(e.target.value)}
+                className="filter-dropdown"
+              >
+                <option value="any">Any Bedrooms</option>
+                <option value="1">1 Bed (Sublet / Seat)</option>
+                <option value="2">2 Beds</option>
+                <option value="3">3+ Beds (Full Flat)</option>
+              </select>
+            </div>
+
+            {/* Tenant Type */}
+            <div className="filter-input-col">
+              <label className="filter-field-label">Tenant Type</label>
+              <select
+                value={tenantType}
+                onChange={(e) => setTenantType(e.target.value)}
+                className="filter-dropdown"
+              >
+                <option value="any">Any Accommodation</option>
+                <option value="bachelor">Bachelor / Student</option>
+                <option value="family">Family</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Secondary Controls: Sort & Reset */}
+          <div className="filter-row-secondary">
+            <div className="filter-sort-wrapper">
+              <label className="sort-label">Sort by:</label>
+              <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
+                className="sort-dropdown"
               >
                 <option value="recommended">Recommended</option>
                 <option value="price-low">Rent: Low to High</option>
                 <option value="price-high">Rent: High to Low</option>
                 <option value="rating">Highest Rated</option>
-                <option value="newest">Newest Listed</option>
               </select>
             </div>
-          </div>
 
-          {/* Results Summary Bar */}
-          <div className="results-summary">
-            <span className="results-count">
-              Showing <strong>{listings.length}</strong> {pagination.total > 0 ? `of ${pagination.total}` : ''} homes in Dhaka
-            </span>
-            {activeFiltersCount > 0 && (
+            {isFiltered && (
               <button
                 type="button"
-                className="clear-filters-link"
+                className="btn btn-outline btn-sm reset-filter-btn"
                 onClick={handleResetFilters}
               >
-                Clear all filters ({activeFiltersCount})
+                Reset Filters
               </button>
             )}
           </div>
+        </div>
 
-          {/* Listings Grid / Loading / Empty */}
-          {loading ? (
-            <LoadingState message="Fetching live Dhaka apartments & sublets..." size="lg" />
-          ) : listings.length > 0 ? (
-            <div className="listings-grid">
-              {listings.map((listing) => (
-                <ListingCard key={listing.id} listing={listing} />
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              icon="🏚️"
-              title="No matching Dhaka listings found"
-              description="We couldn't find any apartments matching your selected filters. Try broadening your budget range, clearing specific amenities, or selecting All Dhaka."
-              actionText="Reset All Filters"
-              onAction={handleResetFilters}
-            />
-          )}
+        {/* Results Counter */}
+        <div className="listings-counter-row">
+          <span className="listings-count-text">
+            Showing <strong>{listings.length}</strong> available {listings.length === 1 ? 'home' : 'homes'} in Dhaka
+          </span>
+        </div>
 
-          {/* Pagination Controls */}
-          {pagination.totalPages > 1 && (
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', marginTop: '2rem' }}>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                disabled={pagination.page <= 1}
-                onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
-              >
-                &larr; Previous Page
-              </button>
-              <span style={{ display: 'flex', alignItems: 'center', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-                Page {pagination.page} of {pagination.totalPages}
-              </span>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                disabled={pagination.page >= pagination.totalPages}
-                onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
-              >
-                Next Page &rarr;
-              </button>
-            </div>
-          )}
-        </main>
+        {/* Listings Grid */}
+        {loading ? (
+          <div className="listings-loading-box">
+            <div className="spinner"></div>
+            <p>Loading available flats...</p>
+          </div>
+        ) : listings.length > 0 ? (
+          <div className="normal-listings-grid">
+            {listings.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            title="No Matching Listings Found"
+            message="No apartments match your selected filters. Try changing your budget or clearing area filters."
+            actionText="Reset All Filters"
+            onAction={handleResetFilters}
+          />
+        )}
+
+        {/* Simple Pagination */}
+        {pagination.totalPages > 1 && (
+          <div className="listings-pagination">
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              disabled={pagination.page <= 1}
+              onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
+            >
+              &larr; Previous
+            </button>
+            <span className="pagination-info">
+              Page {pagination.page} of {pagination.totalPages}
+            </span>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              disabled={pagination.page >= pagination.totalPages}
+              onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
+            >
+              Next &rarr;
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

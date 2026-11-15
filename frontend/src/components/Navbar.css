@@ -1,13 +1,16 @@
+/* ==========================================================================
+   Navbar Styles
+   Clean, standard navigation bar for HomeMatch
+   ========================================================================== */
+
 .navbar-header {
   position: sticky;
   top: 0;
   z-index: 1000;
   height: var(--navbar-height);
-  background-color: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
+  background-color: #ffffff;
   border-bottom: 1px solid var(--border-color);
-  box-shadow: var(--shadow-xs);
-  transition: all var(--transition-fast);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .navbar-container {
@@ -21,20 +24,19 @@
 .navbar-brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
   text-decoration: none;
 }
 
 .brand-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--primary) 0%, #115e59 100%);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background-color: var(--primary);
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(var(--primary-rgb), 0.25);
 }
 
 .brand-text {
@@ -43,22 +45,21 @@
 }
 
 .brand-title {
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 1.25rem;
+  font-weight: 700;
   color: var(--text-main);
   line-height: 1.1;
 }
 
 .brand-accent {
-  color: var(--secondary);
+  color: var(--primary);
 }
 
 .brand-subtitle {
-  font-size: 0.675rem;
-  font-weight: 700;
+  font-size: 0.65rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.05em;
   color: var(--text-muted);
 }
 
@@ -66,23 +67,23 @@
 .navbar-nav {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.35rem;
 }
 
 .nav-link {
-  padding: 0.5rem 0.85rem;
+  padding: 0.45rem 0.75rem;
   color: var(--text-body);
   font-size: 0.925rem;
-  font-weight: 600;
+  font-weight: 500;
   border-radius: var(--radius-sm);
   transition: all var(--transition-fast);
-  position: relative;
+  text-decoration: none;
 }
 
 .nav-link:hover {
@@ -93,144 +94,114 @@
 .nav-link.active {
   color: var(--primary);
   background-color: var(--primary-light);
-}
-
-.nav-link.active::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 16px;
-  height: 2px;
-  background-color: var(--primary);
-  border-radius: var(--radius-full);
+  font-weight: 600;
 }
 
 .nav-badge-count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--secondary);
+  background-color: var(--danger);
   color: #ffffff;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  width: 18px;
+  min-width: 18px;
   height: 18px;
-  border-radius: 50%;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
   margin-left: 0.35rem;
-  vertical-align: middle;
 }
 
+/* Auth / Profile Actions */
 .nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.nav-user-profile {
   display: flex;
   align-items: center;
   gap: 0.75rem;
 }
 
-/* User Profile Badge in Navbar */
-.nav-user-profile {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-}
-
 .user-info-chip {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  background-color: var(--bg-subtle);
+  gap: 0.5rem;
+  background-color: var(--bg-app);
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
-  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
-  border-radius: var(--radius-full);
 }
 
 .user-avatar-badge {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--primary) 0%, #0f766e 100%);
+  background-color: var(--primary);
   color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.user-details {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
 }
 
 .user-display-name {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.85rem;
+  font-weight: 600;
   color: var(--text-main);
 }
 
 .user-role-tag {
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
+  font-size: 0.7rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-sm);
+  text-transform: capitalize;
+  font-weight: 600;
+  background-color: var(--border-color);
+  color: var(--text-body);
 }
 
-.user-role-tag.role-tenant {
-  color: var(--primary);
-}
-
-.user-role-tag.role-owner {
-  color: var(--secondary);
-}
-
-.user-role-tag.role-admin {
-  color: #8b5cf6;
-}
+.role-tenant { background-color: #dbeafe; color: #1e40af; }
+.role-owner { background-color: #dcfce7; color: #166534; }
+.role-admin { background-color: #fef3c7; color: #92400e; }
 
 .logout-btn {
-  font-size: 0.775rem;
-  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
 }
 
 /* Mobile Toggle */
 .navbar-toggle {
   display: none;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--text-main);
-  padding: 0.4rem;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  padding: 0.35rem 0.5rem;
   border-radius: var(--radius-sm);
+  color: var(--text-main);
+  cursor: pointer;
 }
 
-.navbar-toggle:hover {
-  background-color: var(--bg-subtle);
-}
-
-/* Mobile Responsive */
-@media (max-width: 868px) {
+@media (max-width: 900px) {
   .navbar-toggle {
     display: flex;
     align-items: center;
-    justify-content: center;
   }
 
   .navbar-nav {
+    display: none;
     position: absolute;
     top: var(--navbar-height);
     left: 0;
     right: 0;
     background-color: #ffffff;
     border-bottom: 1px solid var(--border-color);
-    box-shadow: var(--shadow-lg);
+    padding: 1rem 1.5rem;
     flex-direction: column;
     align-items: stretch;
-    padding: 1.5rem;
-    gap: 1.25rem;
-    display: none;
+    gap: 1rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
   }
 
   .navbar-nav.is-open {
@@ -240,26 +211,13 @@
   .nav-links {
     flex-direction: column;
     align-items: stretch;
-    gap: 0.25rem;
-  }
-
-  .nav-link {
-    padding: 0.75rem 1rem;
-    font-size: 1rem;
-  }
-
-  .nav-link.active::after {
-    display: none;
+    gap: 0.35rem;
   }
 
   .nav-actions {
     flex-direction: column;
-    gap: 0.75rem;
-    padding-top: 1rem;
+    align-items: stretch;
     border-top: 1px solid var(--border-color);
-  }
-
-  .nav-actions .btn {
-    width: 100%;
+    padding-top: 0.75rem;
   }
 }

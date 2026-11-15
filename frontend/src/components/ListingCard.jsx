@@ -3,6 +3,10 @@ import { Link } from 'react-router-dom';
 import { useFavorites } from '../context/FavoritesContext';
 import './ListingCard.css';
 
+/**
+ * ListingCard Component
+ * Simple, standard property card for Dhaka housing
+ */
 const ListingCard = ({ listing }) => {
   const [imageError, setImageError] = useState(false);
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -13,6 +17,7 @@ const ListingCard = ({ listing }) => {
     id,
     title,
     area,
+    address,
     rent,
     bedrooms,
     bathrooms,
@@ -22,131 +27,96 @@ const ListingCard = ({ listing }) => {
     hasGas,
     hasLift,
     tenantType = [],
-    genderAllowed,
-    images = [],
-    owner,
-    rating
+    images = []
   } = listing;
 
   const isFav = isFavorite(id);
-
-  const displayImage = images && images.length > 0 && !imageError
-    ? images[0]
-    : null;
-
+  const displayImage = images && images.length > 0 && !imageError ? images[0] : null;
   const isBachelor = tenantType.includes('bachelor') || tenantType.includes('student');
 
   return (
-    <div className="listing-card">
-      {/* Property Image Container */}
-      <div className="listing-img-box">
+    <div className="simple-listing-card">
+      {/* Property Photo */}
+      <div className="card-image-wrapper">
         {displayImage ? (
           <img
             src={displayImage}
             alt={title}
-            className="listing-img"
+            className="card-photo"
             loading="lazy"
             onError={() => setImageError(true)}
           />
         ) : (
-          <div className="listing-img-placeholder">
-            <span className="placeholder-icon">🏠</span>
-            <span className="placeholder-text">{area} Apartment</span>
+          <div className="card-photo-fallback">
+            <span>🏠 {area}</span>
           </div>
         )}
 
-        {/* Favorite Heart Button */}
+        {/* Simple Favorite Button */}
         <button
           type="button"
-          className={`card-favorite-btn ${isFav ? 'is-fav' : ''}`}
+          className={`card-fav-btn ${isFav ? 'is-active' : ''}`}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
             toggleFavorite(id, title);
           }}
-          aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
-          title={isFav ? 'Saved in favorites' : 'Save to favorites'}
+          title={isFav ? 'Remove from saved' : 'Save listing'}
         >
           {isFav ? '❤️' : '🤍'}
         </button>
-
-        {/* Top Badges */}
-        <div className="listing-badges-top">
-          <span className="badge-area">📍 {area}</span>
-          {isBachelor ? (
-            <span className="badge-type badge-bachelor">Bachelor / Student</span>
-          ) : (
-            <span className="badge-type badge-family">Family Only</span>
-          )}
-        </div>
-
-        {/* Verified Owner Badge */}
-        {owner?.isVerified && (
-          <div className="verified-badge-pill" title="Owner NID/ID Verified by HomeMatch">
-            <span className="check-icon">✓</span> Verified Owner
-          </div>
-        )}
       </div>
 
-      {/* Card Content Body */}
-      <div className="listing-body">
-        {/* Price & Rating Row */}
-        <div className="listing-price-row">
-          <div className="price-tag">
-            <span className="currency">৳</span>
-            <span className="amount">{rent.toLocaleString()}</span>
-            <span className="period">/mo</span>
-          </div>
-          {rating && (
-            <div className="listing-rating" title={`${rating} rating`}>
-              <span className="star">★</span>
-              <span className="rating-num">{rating}</span>
-            </div>
-          )}
+      {/* Card Details */}
+      <div className="card-content">
+        {/* Rent Price */}
+        <div className="card-rent-row">
+          <span className="card-rent-amount">৳ {rent?.toLocaleString()}</span>
+          <span className="card-rent-period">/ month</span>
         </div>
 
         {/* Title */}
-        <h3 className="listing-title">
+        <h3 className="card-property-title">
           <Link to={`/listings/${id}`} title={title}>
             {title}
           </Link>
         </h3>
 
-        {/* Specs Row */}
-        <div className="listing-specs">
-          <span className="spec-item" title="Bedrooms">
-            <span className="spec-icon">🛏️</span>
-            <span>{bedrooms} {bedrooms === 1 ? 'Bed' : 'Beds'}</span>
-          </span>
-          <span className="spec-dot">&bull;</span>
-          <span className="spec-item" title="Bathrooms">
-            <span className="spec-icon">🚿</span>
-            <span>{bathrooms} {bathrooms === 1 ? 'Bath' : 'Baths'}</span>
-          </span>
-          <span className="spec-dot">&bull;</span>
-          <span className="spec-item" title="Size in square feet">
-            <span className="spec-icon">📐</span>
-            <span>{size} sqft</span>
-          </span>
-        </div>
+        {/* Location */}
+        <p className="card-location-text">
+          📍 {address || `${area}, Dhaka`}
+        </p>
 
-        {/* Features & Amenities Pills */}
-        <div className="listing-amenities">
-          <span className="amenity-pill">{furnished}</span>
-          {hasWifi && <span className="amenity-pill">WiFi</span>}
-          {hasGas && <span className="amenity-pill">Gas</span>}
-          {hasLift && <span className="amenity-pill">Lift</span>}
-          {genderAllowed !== 'any' && (
-            <span className="amenity-pill pill-gender">
-              {genderAllowed === 'female' ? 'Female Only' : 'Male Only'}
-            </span>
+        {/* Key Specs */}
+        <div className="card-specs-row">
+          <span>🛏️ {bedrooms} {bedrooms === 1 ? 'Bed' : 'Beds'}</span>
+          <span>&bull;</span>
+          <span>🚿 {bathrooms} {bathrooms === 1 ? 'Bath' : 'Baths'}</span>
+          {size && (
+            <>
+              <span>&bull;</span>
+              <span>📐 {size} sqft</span>
+            </>
           )}
         </div>
 
-        {/* Card Footer / Action */}
-        <div className="listing-footer">
-          <Link to={`/listings/${id}`} className="btn btn-outline btn-sm view-details-btn">
-            View Details &rarr;
+        {/* Simple Tags */}
+        <div className="card-tags-row">
+          <span className="simple-tag tag-type">
+            {isBachelor ? 'Bachelor Friendly' : 'Family Flat'}
+          </span>
+          {furnished && furnished !== 'Unfurnished' && (
+            <span className="simple-tag">{furnished}</span>
+          )}
+          {hasWifi && <span className="simple-tag">WiFi</span>}
+          {hasLift && <span className="simple-tag">Lift</span>}
+          {hasGas && <span className="simple-tag">Gas</span>}
+        </div>
+
+        {/* Action Link */}
+        <div className="card-action-bar">
+          <Link to={`/listings/${id}`} className="btn btn-outline btn-sm card-view-btn">
+            View Details
           </Link>
         </div>
       </div>

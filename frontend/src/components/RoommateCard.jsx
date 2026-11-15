@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import './RoommateCard.css';
 
-const RoommateCard = ({ roommate, onSendRequest }) => {
+const RoommateCard = ({ roommate, candidate, onSendRequest }) => {
   const [requestSent, setRequestSent] = useState(false);
   const [showBio, setShowBio] = useState(false);
 
-  if (!roommate) return null;
+  const data = roommate || candidate;
+  if (!data) return null;
 
   const {
     id,
@@ -25,7 +26,7 @@ const RoommateCard = ({ roommate, onSendRequest }) => {
     cookingFrequency,
     matchScore = 85,
     reasons = []
-  } = roommate;
+  } = data;
 
   const handleRequestClick = () => {
     setRequestSent(!requestSent);

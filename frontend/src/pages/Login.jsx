@@ -151,7 +151,7 @@ const Login = () => {
                 <button
                   type="button"
                   className="link-btn forgot-link"
-                  onClick={() => alert('Password reset will be available with Node mailer on Day 9!')}
+                  onClick={() => alert('For demo accounts, please use password: password123')}
                 >
                   Forgot password?
                 </button>
