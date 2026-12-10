@@ -8,7 +8,7 @@ import './Auth.css';
 const Register = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
-  const [role, setRole] = useState('tenant'); // 'tenant' or 'owner'
+  const [role, setRole] = useState('tenant');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -36,7 +36,6 @@ const Register = () => {
   const validate = () => {
     const newErrors = {};
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    // Bangladesh mobile regex: starts with 013-019 followed by 8 digits
     const bdPhoneRegex = /^01[3-9]\d{8}$/;
 
     if (!formData.name.trim()) {
@@ -52,9 +51,9 @@ const Register = () => {
     }
 
     if (!formData.phone.trim()) {
-      newErrors.phone = 'Phone number is required for Dhaka contact.';
+      newErrors.phone = 'Phone number is required.';
     } else if (!bdPhoneRegex.test(formData.phone.trim())) {
-      newErrors.phone = 'Enter valid 11-digit Bangladeshi number (e.g. 01712345678).';
+      newErrors.phone = 'Enter 11-digit BD number (e.g. 01712345678).';
     }
 
     if (!formData.password) {
@@ -70,7 +69,7 @@ const Register = () => {
     }
 
     if (!formData.agreeTerms) {
-      newErrors.agreeTerms = 'You must agree to the HomeMatch Terms & Safe Housing Guidelines.';
+      newErrors.agreeTerms = 'Please accept the community guidelines.';
     }
 
     return newErrors;
@@ -100,16 +99,15 @@ const Register = () => {
     if (result.success) {
       setStatusMessage({
         type: 'success',
-        text: `Welcome ${formData.name}! Your account has been registered.`
+        text: `Account created for ${formData.name}.`
       });
-      // Redirect based on role
       setTimeout(() => {
         if (role === 'owner') {
           navigate('/owner-dashboard');
         } else {
           navigate('/dashboard');
         }
-      }, 1000);
+      }, 800);
     } else {
       setStatusMessage({
         type: 'error',
@@ -122,36 +120,29 @@ const Register = () => {
     <div className="auth-page">
       <div className="container auth-container">
         <div className="auth-card auth-card-wide">
-          {/* Header */}
           <div className="auth-header">
-            <div className="auth-badge">Dhaka Urban Housing</div>
-            <h1 className="auth-title">Create Your Account</h1>
+            <h1 className="auth-title">Create Account</h1>
             <p className="auth-subtitle">
-              Join students, bachelors, and property owners across Mirpur, Dhanmondi, Uttara &amp; Banani.
+              Register as a tenant looking for a room/flatmate, or a property owner.
             </p>
           </div>
 
-          {/* Status Message */}
           {statusMessage && (
             <div className={`auth-alert alert-${statusMessage.type}`}>
               {statusMessage.text}
             </div>
           )}
 
-          {/* Role Selection Tabs */}
           <div className="role-selection-section">
-            <label className="role-selector-label">I want to join as a:</label>
+            <label className="role-selector-label">Account Type:</label>
             <div className="role-cards-grid">
               <button
                 type="button"
                 className={`role-card-btn ${role === 'tenant' ? 'selected' : ''}`}
                 onClick={() => setRole('tenant')}
               >
-                <span className="role-icon">👤</span>
                 <span className="role-title">Tenant / Roommate</span>
-                <span className="role-desc">
-                  Find flats, sublets, or AI-matched roommates in Dhaka
-                </span>
+                <span className="role-desc">Find houses or roommates</span>
               </button>
 
               <button
@@ -159,24 +150,19 @@ const Register = () => {
                 className={`role-card-btn ${role === 'owner' ? 'selected' : ''}`}
                 onClick={() => setRole('owner')}
               >
-                <span className="role-icon">🏠</span>
                 <span className="role-title">Property Owner</span>
-                <span className="role-desc">
-                  Post apartments, manage visit requests, and find verified tenants
-                </span>
+                <span className="role-desc">Post rooms or flats for rent</span>
               </button>
             </div>
           </div>
 
-          {/* Registration Form */}
           <form onSubmit={handleSubmit} className="auth-form" noValidate>
-            {/* Full Name */}
             <Input
               label="Full Name"
               id="reg-name"
               name="name"
               type="text"
-              placeholder="e.g. Tanvir Ahmed Chowdhury"
+              placeholder="e.g. Tanvir Ahmed"
               value={formData.name}
               onChange={handleChange}
               error={errors.name}
@@ -184,10 +170,9 @@ const Register = () => {
               autoComplete="name"
             />
 
-            {/* Email and Phone in 2-column layout */}
             <div className="form-row">
               <Input
-                label="Email Address"
+                label="Email"
                 id="reg-email"
                 name="email"
                 type="email"
@@ -200,7 +185,7 @@ const Register = () => {
               />
 
               <Input
-                label="Phone Number (Bangladesh)"
+                label="Phone Number"
                 id="reg-phone"
                 name="phone"
                 type="tel"
@@ -213,14 +198,13 @@ const Register = () => {
               />
             </div>
 
-            {/* Password & Confirm Password */}
             <div className="form-row">
               <Input
                 label="Password"
                 id="reg-password"
                 name="password"
                 type={showPassword ? 'text' : 'password'}
-                placeholder="At least 6 chars"
+                placeholder="Min 6 characters"
                 value={formData.password}
                 onChange={handleChange}
                 error={errors.password}
@@ -231,9 +215,8 @@ const Register = () => {
                     type="button"
                     className="password-toggle-btn"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
-                    {showPassword ? '🙈' : '👁️'}
+                    {showPassword ? 'Hide' : 'Show'}
                   </button>
                 }
               />
@@ -252,7 +235,6 @@ const Register = () => {
               />
             </div>
 
-            {/* Terms Checkbox */}
             <div className="form-group">
               <label className="checkbox-label">
                 <input
@@ -261,18 +243,14 @@ const Register = () => {
                   checked={formData.agreeTerms}
                   onChange={handleChange}
                 />
-                <span>
-                  I agree to the HomeMatch Safe Community Rules (No illegal sublets, respectful roommate conduct).
-                </span>
+                <span>I agree to follow safe community rules.</span>
               </label>
               {errors.agreeTerms && <span className="field-error-text">{errors.agreeTerms}</span>}
             </div>
 
-            {/* Submit Button */}
             <Button
               type="submit"
               variant="primary"
-              size="lg"
               fullWidth
               isLoading={isSubmitting}
             >
@@ -280,13 +258,9 @@ const Register = () => {
             </Button>
           </form>
 
-          {/* Footer Link */}
           <div className="auth-footer">
             <p>
-              Already registered on HomeMatch?{' '}
-              <Link to="/login" className="auth-link">
-                Sign in to your account
-              </Link>
+              Already have an account? <Link to="/login">Login</Link>
             </p>
           </div>
         </div>

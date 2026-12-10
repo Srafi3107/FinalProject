@@ -6,14 +6,9 @@ import ListingCard from '../components/ListingCard';
 import EmptyState from '../components/common/EmptyState';
 import './Listings.css';
 
-/**
- * Listings Page Component
- * Normal, clean, student-built property browsing page
- */
 const Listings = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedArea, setSelectedArea] = useState('');
   const [maxRent, setMaxRent] = useState(60000);
@@ -21,7 +16,6 @@ const Listings = () => {
   const [tenantType, setTenantType] = useState('any');
   const [sortBy, setSortBy] = useState('recommended');
 
-  // Listings data & state
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({
@@ -31,7 +25,6 @@ const Listings = () => {
     totalPages: 1
   });
 
-  // Sync initial filters from URL query parameters (e.g. from Home search)
   useEffect(() => {
     const urlArea = searchParams.get('area') || '';
     const urlType = searchParams.get('type') || 'any';
@@ -45,7 +38,6 @@ const Listings = () => {
     else if (urlBudget === '20k-35k') setMaxRent(35000);
   }, [searchParams]);
 
-  // Fetch or filter listings
   const fetchListings = useCallback(async () => {
     setLoading(true);
     const queryParams = {
@@ -67,7 +59,6 @@ const Listings = () => {
         setPagination(res.pagination);
       }
     } else {
-      // Client-side fallback with mockListings
       let filtered = [...mockListings];
 
       if (searchQuery.trim()) {
@@ -96,7 +87,6 @@ const Listings = () => {
         filtered = filtered.filter(l => l.tenantType.includes(tenantType));
       }
 
-      // Sorting
       if (sortBy === 'price-low') {
         filtered.sort((a, b) => a.rent - b.rent);
       } else if (sortBy === 'price-high') {
@@ -135,61 +125,39 @@ const Listings = () => {
 
   return (
     <div className="normal-listings-page">
-      {/* Page Header */}
-      <div className="listings-header-section">
-        <div className="container">
-          <span className="listings-tag">Dhaka Housing Directory</span>
-          <h1 className="listings-page-title">Browse Homes, Sublets &amp; Rooms</h1>
-          <p className="listings-page-desc">
-            Find verified rental flats, bachelor sublets, and student rooms across Dhaka.
-          </p>
+      <div className="container">
+        <div className="listings-page-top">
+          <h1>Browse Houses &amp; Rooms</h1>
+          <p className="text-muted">Rental flats, sublets, and student seats in Dhaka.</p>
         </div>
-      </div>
 
-      <div className="container listings-main-container">
-        {/* Simple Horizontal Filter Bar */}
         <div className="listings-filter-card">
           <div className="filter-row-primary">
-            {/* Search Input */}
-            <div className="filter-input-col search-col">
-              <label className="filter-field-label">Search Keywords</label>
-              <div className="search-box-inner">
-                <span className="search-icon">🔍</span>
-                <input
-                  type="text"
-                  placeholder="Area, road, or apartment title..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="filter-text-input"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    className="clear-search-btn"
-                    onClick={() => setSearchQuery('')}
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
+            <div className="filter-input-col">
+              <label className="filter-field-label">Search</label>
+              <input
+                type="text"
+                placeholder="Area, road, or title..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="filter-text-input"
+              />
             </div>
 
-            {/* Area Dropdown */}
             <div className="filter-input-col">
-              <label className="filter-field-label">Dhaka Area</label>
+              <label className="filter-field-label">Area</label>
               <select
                 value={selectedArea}
                 onChange={(e) => setSelectedArea(e.target.value)}
                 className="filter-dropdown"
               >
-                <option value="">All Neighborhoods</option>
+                <option value="">All Areas</option>
                 {DHAKA_AREAS.map((area) => (
                   <option key={area} value={area}>{area}</option>
                 ))}
               </select>
             </div>
 
-            {/* Max Budget */}
             <div className="filter-input-col">
               <label className="filter-field-label">Max Budget</label>
               <select
@@ -197,7 +165,7 @@ const Listings = () => {
                 onChange={(e) => setMaxRent(Number(e.target.value))}
                 className="filter-dropdown"
               >
-                <option value={60000}>Any Budget</option>
+                <option value={60000}>Any</option>
                 <option value={10000}>Under ৳ 10,000</option>
                 <option value={20000}>Under ৳ 20,000</option>
                 <option value={35000}>Under ৳ 35,000</option>
@@ -205,7 +173,6 @@ const Listings = () => {
               </select>
             </div>
 
-            {/* Bedrooms */}
             <div className="filter-input-col">
               <label className="filter-field-label">Bedrooms</label>
               <select
@@ -213,38 +180,36 @@ const Listings = () => {
                 onChange={(e) => setBedrooms(e.target.value)}
                 className="filter-dropdown"
               >
-                <option value="any">Any Bedrooms</option>
-                <option value="1">1 Bed (Sublet / Seat)</option>
+                <option value="any">Any</option>
+                <option value="1">1 Bed</option>
                 <option value="2">2 Beds</option>
-                <option value="3">3+ Beds (Full Flat)</option>
+                <option value="3">3+ Beds</option>
               </select>
             </div>
 
-            {/* Tenant Type */}
             <div className="filter-input-col">
-              <label className="filter-field-label">Tenant Type</label>
+              <label className="filter-field-label">Tenant</label>
               <select
                 value={tenantType}
                 onChange={(e) => setTenantType(e.target.value)}
                 className="filter-dropdown"
               >
-                <option value="any">Any Accommodation</option>
+                <option value="any">Any</option>
                 <option value="bachelor">Bachelor / Student</option>
                 <option value="family">Family</option>
               </select>
             </div>
           </div>
 
-          {/* Secondary Controls: Sort & Reset */}
           <div className="filter-row-secondary">
             <div className="filter-sort-wrapper">
-              <label className="sort-label">Sort by:</label>
+              <label className="sort-label">Sort:</label>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="sort-dropdown"
               >
-                <option value="recommended">Recommended</option>
+                <option value="recommended">Default</option>
                 <option value="price-low">Rent: Low to High</option>
                 <option value="price-high">Rent: High to Low</option>
                 <option value="rating">Highest Rated</option>
@@ -254,27 +219,25 @@ const Listings = () => {
             {isFiltered && (
               <button
                 type="button"
-                className="btn btn-outline btn-sm reset-filter-btn"
+                className="btn btn-outline btn-sm"
                 onClick={handleResetFilters}
               >
-                Reset Filters
+                Clear Filters
               </button>
             )}
           </div>
         </div>
 
-        {/* Results Counter */}
         <div className="listings-counter-row">
-          <span className="listings-count-text">
-            Showing <strong>{listings.length}</strong> available {listings.length === 1 ? 'home' : 'homes'} in Dhaka
+          <span>
+            {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
           </span>
         </div>
 
-        {/* Listings Grid */}
         {loading ? (
           <div className="listings-loading-box">
             <div className="spinner"></div>
-            <p>Loading available flats...</p>
+            <p>Loading listings...</p>
           </div>
         ) : listings.length > 0 ? (
           <div className="normal-listings-grid">
@@ -284,14 +247,14 @@ const Listings = () => {
           </div>
         ) : (
           <EmptyState
-            title="No Matching Listings Found"
-            message="No apartments match your selected filters. Try changing your budget or clearing area filters."
-            actionText="Reset All Filters"
+            icon=""
+            title="No listings found"
+            description="Try changing your filters or clearing the search."
+            actionText="Reset Filters"
             onAction={handleResetFilters}
           />
         )}
 
-        {/* Simple Pagination */}
         {pagination.totalPages > 1 && (
           <div className="listings-pagination">
             <button
@@ -300,7 +263,7 @@ const Listings = () => {
               disabled={pagination.page <= 1}
               onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
             >
-              &larr; Previous
+              Previous
             </button>
             <span className="pagination-info">
               Page {pagination.page} of {pagination.totalPages}
@@ -311,7 +274,7 @@ const Listings = () => {
               disabled={pagination.page >= pagination.totalPages}
               onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
             >
-              Next &rarr;
+              Next
             </button>
           </div>
         )}

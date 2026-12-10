@@ -23,7 +23,7 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
     genderAllowed: 'any',
     description: '',
     images: [
-      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&auto=format&fit=crop&q=80'
+      '/images/listings/uttara_buildings.jpg'
     ]
   });
 

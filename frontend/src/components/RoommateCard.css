@@ -1,310 +1,161 @@
-/* ==========================================================================
-   RoommateCard Component Styling
-   AI match badge, Dhaka university info, lifestyle chips, and request CTA
-   ========================================================================== */
-
 .roommate-card {
-  background-color: var(--bg-surface);
+  background-color: #ffffff;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md);
+  padding: 1rem;
   display: flex;
   flex-direction: column;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
 }
 
-.roommate-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--primary-muted);
-}
-
-/* Header */
 .roommate-header {
   display: flex;
   align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-
-.roommate-avatar-box {
-  position: relative;
-  width: 64px;
-  height: 64px;
-  flex-shrink: 0;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
 }
 
 .roommate-avatar {
-  width: 100%;
-  height: 100%;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid var(--primary-muted);
-}
-
-.roommate-verify-badge {
-  position: absolute;
-  bottom: -2px;
-  right: -2px;
-  background-color: var(--success);
-  color: #ffffff;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 2px solid #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-  font-weight: 900;
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
 }
 
 .roommate-title-meta {
   flex: 1;
+  min-width: 0;
 }
 
 .name-age-row {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  align-items: baseline;
+  gap: 0.4rem;
   flex-wrap: wrap;
-  margin-bottom: 0.2rem;
 }
 
 .roommate-name {
-  font-size: 1.15rem;
-  font-weight: 800;
+  font-size: 1rem;
+  font-weight: 600;
   color: var(--text-main);
   margin: 0;
 }
 
 .roommate-age {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
-  font-weight: 600;
 }
 
-.gender-badge {
-  font-size: 0.725rem;
-  font-weight: 700;
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--radius-full);
-}
-
-.gender-badge.male {
-  background-color: #eff6ff;
-  color: #1d4ed8;
-}
-
-.gender-badge.female {
-  background-color: #fdf2f8;
-  color: #be185d;
+.verified-text {
+  font-size: 0.78rem;
+  color: var(--success);
+  font-weight: 500;
 }
 
 .roommate-occupation {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
+  color: var(--text-body);
+  margin: 0.15rem 0 0 0;
+}
+
+.roommate-match-score {
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--primary);
-  margin: 0 0 0.15rem 0;
+  background-color: var(--primary-light);
+  border: 1px solid var(--primary-muted);
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
 }
 
-.roommate-institution {
-  font-size: 0.775rem;
-  color: var(--text-muted);
-  display: block;
-}
-
-/* AI Score Badge */
-.roommate-ai-badge {
-  background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
-  color: #ffffff;
-  padding: 0.4rem 0.65rem;
-  border-radius: var(--radius-md);
+.roommate-meta-line {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 6px rgba(var(--primary-rgb), 0.25);
-  flex-shrink: 0;
-}
-
-.score-percent {
-  font-size: 1.15rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.score-label {
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  opacity: 0.9;
-  font-weight: 700;
-}
-
-/* Locations & Budget */
-.roommate-location-budget {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  background-color: var(--bg-subtle);
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-md);
-  margin-bottom: 1rem;
-}
-
-.meta-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--bg-subtle);
+  border-bottom: 1px solid var(--bg-subtle);
+  margin-bottom: 0.65rem;
 }
 
 .meta-label {
-  font-size: 0.75rem;
-  font-weight: 600;
   color: var(--text-muted);
 }
 
-.areas-pill-list {
+.roommate-habits-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.35rem;
-  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
 }
 
-.area-badge-chip {
-  font-size: 0.775rem;
-  font-weight: 700;
-  color: var(--text-main);
-  background-color: #ffffff;
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color);
-}
-
-.budget-item {
-  align-items: flex-end;
-  text-align: right;
-}
-
-.budget-value {
-  font-size: 1.1rem;
-  font-weight: 800;
-  color: var(--primary);
-}
-
-.budget-value small {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-/* Lifestyle Chips */
-.roommate-lifestyle-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 1rem;
-}
-
-.trait-chip {
-  background-color: #ffffff;
-  border: 1px solid var(--border-color);
-  font-size: 0.775rem;
-  font-weight: 600;
+.habit-item {
+  font-size: 0.78rem;
   color: var(--text-body);
-  padding: 0.25rem 0.6rem;
+  background-color: var(--bg-subtle);
+  padding: 0.15rem 0.45rem;
   border-radius: var(--radius-sm);
 }
 
-/* AI Reasons Box */
-.roommate-reasons-container {
-  background-color: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: var(--radius-md);
-  padding: 0.85rem 1rem;
-  margin-bottom: 1.25rem;
+.roommate-reasons-box {
+  font-size: 0.8rem;
+  color: var(--text-body);
+  margin-bottom: 0.75rem;
 }
 
 .reasons-title {
   display: block;
-  font-size: 0.75rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  color: #166534;
-  letter-spacing: 0.04em;
-  margin-bottom: 0.35rem;
-}
-
-.reasons-bullet-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  padding: 0;
-  margin: 0;
-}
-
-.reason-bullet {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.4rem;
-  font-size: 0.825rem;
-  color: #15803d;
   font-weight: 600;
-  line-height: 1.4;
+  color: var(--text-main);
+  margin-bottom: 0.2rem;
 }
 
-.bullet-check {
-  font-weight: 900;
+.reasons-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--text-muted);
 }
 
-/* Bio Drawer */
-.roommate-bio-drawer {
+.reasons-list li {
+  margin-bottom: 0.15rem;
+}
+
+.roommate-bio-box {
   background-color: var(--bg-subtle);
+  padding: 0.6rem 0.75rem;
   border-radius: var(--radius-sm);
-  padding: 0.75rem 1rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.84rem;
+  color: var(--text-body);
 }
 
-.bio-drawer-text {
-  font-size: 0.85rem;
-  font-style: italic;
-  color: var(--text-body);
+.roommate-bio-box p {
   margin: 0;
 }
 
-/* Footer Actions */
 .roommate-card-footer {
   margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-color);
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--bg-subtle);
 }
 
 .btn-bio-toggle {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--primary);
   font-size: 0.85rem;
-  font-weight: 600;
   cursor: pointer;
+  padding: 0;
 }
 
 .btn-bio-toggle:hover {
-  color: var(--text-main);
   text-decoration: underline;
-}
-
-.roommate-request-btn {
-  font-weight: 700;
-}
-
-.btn-success {
-  background-color: var(--success);
-  color: #ffffff;
-  border: none;
 }

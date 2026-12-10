@@ -7,7 +7,7 @@ import ReportsTable from '../components/admin/ReportsTable';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {
-  const [activeTab, setActiveTab] = useState('users'); // 'users', 'listings', 'reports'
+  const [activeTab, setActiveTab] = useState('users');
   const [users, setUsers] = useState(mockUsers);
   const [listings, setListings] = useState(mockListings);
   const [reports, setReports] = useState(mockReports);
@@ -33,7 +33,7 @@ const AdminDashboard = () => {
           if (reportsRes.reports?.length > 0) setReports(reportsRes.reports);
         }
       } catch (e) {
-        // Fallback already kept
+        // Fallback already populated
       }
     };
 
@@ -41,13 +41,12 @@ const AdminDashboard = () => {
     return () => { isMounted = false; };
   }, []);
 
-  // Toggle user verification
   const handleToggleVerify = (userId) => {
     setUsers((prev) =>
       prev.map((u) => {
         if (u.id === userId) {
           const newState = !u.isVerified;
-          showToast(`User ${u.name} verification status updated.`);
+          showToast(`Updated verification for ${u.name}.`);
           return { ...u, isVerified: newState };
         }
         return u;
@@ -55,7 +54,6 @@ const AdminDashboard = () => {
     );
   };
 
-  // Toggle user block
   const handleToggleBlock = async (userId) => {
     const target = users.find(u => u.id === userId);
     const nextBlock = !(target?.is_blocked || target?.status === 'blocked');
@@ -64,7 +62,7 @@ const AdminDashboard = () => {
     setUsers((prev) =>
       prev.map((u) => {
         if (u.id === userId) {
-          showToast(`User ${u.name} has been ${nextBlock ? 'Suspended/Blocked' : 'Unblocked'}.`);
+          showToast(`${u.name} has been ${nextBlock ? 'blocked' : 'unblocked'}.`);
           return { ...u, is_blocked: nextBlock, status: nextBlock ? 'blocked' : 'active' };
         }
         return u;
@@ -72,7 +70,6 @@ const AdminDashboard = () => {
     );
   };
 
-  // Toggle listing approval
   const handleToggleApproval = async (listingId) => {
     const target = listings.find(l => l.id === listingId);
     const nextApproved = !target?.is_approved;
@@ -81,7 +78,7 @@ const AdminDashboard = () => {
     setListings((prev) =>
       prev.map((l) => {
         if (l.id === listingId) {
-          showToast(`Listing #${listingId} ${nextApproved ? 'Approved for public search' : 'Rejected/Pending'}.`);
+          showToast(`Listing #${listingId} ${nextApproved ? 'approved' : 'marked pending'}.`);
           return { ...l, is_approved: nextApproved, isApproved: nextApproved };
         }
         return l;
@@ -89,13 +86,12 @@ const AdminDashboard = () => {
     );
   };
 
-  // Resolve moderation report
   const handleResolveReport = async (reportId) => {
     await adminService.updateReportStatus(reportId, 'resolved');
     setReports((prev) =>
       prev.map((r) => {
         if (r.id === reportId) {
-          showToast(`Report #${reportId} has been resolved.`);
+          showToast(`Report #${reportId} resolved.`);
           return { ...r, status: 'resolved' };
         }
         return r;
@@ -103,7 +99,6 @@ const AdminDashboard = () => {
     );
   };
 
-  // Dismiss moderation report
   const handleDismissReport = async (reportId) => {
     await adminService.updateReportStatus(reportId, 'dismissed');
     setReports((prev) =>
@@ -122,104 +117,97 @@ const AdminDashboard = () => {
 
   return (
     <div className="admin-page">
-      {/* Toast Alert */}
       {toastMessage && (
         <div className="admin-floating-toast">
-          <span>✓ {toastMessage}</span>
+          <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Top Banner */}
-      <section className="admin-banner">
-        <div className="container admin-banner-container">
-          <div className="admin-header-meta">
-            <span className="badge badge-warning">System Administration</span>
-            <h1 className="admin-title">HomeMatch Admin Portal</h1>
-            <p className="admin-subtitle">
-              Dhaka property moderation, tenant &amp; owner NID/student ID verifications, and user trust governance.
-            </p>
+      <div className="container">
+        <div className="admin-top-header">
+          <div>
+            <h1>Admin Panel</h1>
+            <p className="text-muted">Manage users, approve listings, and review reports.</p>
           </div>
 
-          <div className="admin-stats-summary">
-            <div className="admin-metric-card">
-              <span className="metric-num">{users.length}</span>
-              <span className="metric-caption">Total Users</span>
+          <div className="admin-stats-grid">
+            <div className="admin-stat-card">
+              <span className="stat-label">Users</span>
+              <span className="stat-number">{users.length}</span>
             </div>
-            <div className="admin-metric-card">
-              <span className="metric-num text-primary">{listings.length}</span>
-              <span className="metric-caption">Properties</span>
+            <div className="admin-stat-card">
+              <span className="stat-label">Listings</span>
+              <span className="stat-number">{listings.length}</span>
             </div>
-            <div className="admin-metric-card">
-              <span className="metric-num text-warning">{pendingListingsCount}</span>
-              <span className="metric-caption">Pending Approvals</span>
+            <div className="admin-stat-card">
+              <span className="stat-label">Pending Approval</span>
+              <span className="stat-number">{pendingListingsCount}</span>
             </div>
-            <div className="admin-metric-card">
-              <span className="metric-num text-danger">{pendingReportsCount}</span>
-              <span className="metric-caption">Active Reports</span>
+            <div className="admin-stat-card">
+              <span className="stat-label">Open Reports</span>
+              <span className="stat-number">{pendingReportsCount}</span>
             </div>
           </div>
         </div>
-      </section>
 
-      {/* Main Admin Content */}
-      <div className="container admin-layout">
-        {/* Nav Tabs */}
-        <div className="admin-nav-bar card">
-          <button
-            type="button"
-            className={`admin-nav-tab ${activeTab === 'users' ? 'active' : ''}`}
-            onClick={() => setActiveTab('users')}
-          >
-            👥 User Management ({users.length})
-          </button>
+        <div className="admin-layout">
+          <aside className="admin-sidebar">
+            <div className="admin-sidebar-menu">
+              <button
+                type="button"
+                className={`admin-nav-btn ${activeTab === 'users' ? 'active' : ''}`}
+                onClick={() => setActiveTab('users')}
+              >
+                <span className="nav-label">Users</span>
+                <span className="admin-badge-sub">{users.length}</span>
+              </button>
 
-          <button
-            type="button"
-            className={`admin-nav-tab ${activeTab === 'listings' ? 'active' : ''}`}
-            onClick={() => setActiveTab('listings')}
-          >
-            🏠 Listing Approvals ({listings.length})
-            {pendingListingsCount > 0 && (
-              <span className="tab-pending-badge">{pendingListingsCount}</span>
+              <button
+                type="button"
+                className={`admin-nav-btn ${activeTab === 'listings' ? 'active' : ''}`}
+                onClick={() => setActiveTab('listings')}
+              >
+                <span className="nav-label">Listings</span>
+                <span className="admin-badge-sub">{listings.length}</span>
+              </button>
+
+              <button
+                type="button"
+                className={`admin-nav-btn ${activeTab === 'reports' ? 'active' : ''}`}
+                onClick={() => setActiveTab('reports')}
+              >
+                <span className="nav-label">Reports</span>
+                {pendingReportsCount > 0 && (
+                  <span className="admin-badge-danger">{pendingReportsCount}</span>
+                )}
+              </button>
+            </div>
+          </aside>
+
+          <main className="admin-content-main">
+            {activeTab === 'users' && (
+              <UsersTable
+                users={users}
+                onToggleVerify={handleToggleVerify}
+                onToggleBlock={handleToggleBlock}
+              />
             )}
-          </button>
 
-          <button
-            type="button"
-            className={`admin-nav-tab ${activeTab === 'reports' ? 'active' : ''}`}
-            onClick={() => setActiveTab('reports')}
-          >
-            🚩 Moderation Reports ({reports.length})
-            {pendingReportsCount > 0 && (
-              <span className="tab-pending-badge danger">{pendingReportsCount}</span>
+            {activeTab === 'listings' && (
+              <ListingApprovalTable
+                listings={listings}
+                onToggleApproval={handleToggleApproval}
+              />
             )}
-          </button>
-        </div>
 
-        {/* Dynamic Views */}
-        <div className="admin-view-body">
-          {activeTab === 'users' && (
-            <UsersTable
-              users={users}
-              onToggleVerify={handleToggleVerify}
-              onToggleBlock={handleToggleBlock}
-            />
-          )}
-
-          {activeTab === 'listings' && (
-            <ListingApprovalTable
-              listings={listings}
-              onToggleApproval={handleToggleApproval}
-            />
-          )}
-
-          {activeTab === 'reports' && (
-            <ReportsTable
-              reports={reports}
-              onResolveReport={handleResolveReport}
-              onDismissReport={handleDismissReport}
-            />
-          )}
+            {activeTab === 'reports' && (
+              <ReportsTable
+                reports={reports}
+                onResolveReport={handleResolveReport}
+                onDismissReport={handleDismissReport}
+              />
+            )}
+          </main>
         </div>
       </div>
     </div>

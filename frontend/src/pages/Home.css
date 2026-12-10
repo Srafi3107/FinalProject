@@ -1,282 +1,102 @@
-/* ==========================================================================
-   Home Page Styles
-   Clean, simple, human-built layout with direct Roommates showcase
-   ========================================================================== */
-
 .home-page {
-  display: flex;
-  flex-direction: column;
+  padding: 1.75rem 0 3rem 0;
 }
 
-/* Hero Section */
-.hero-section {
-  background-color: #ffffff;
-  padding: 3rem 0 2.5rem 0;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.hero-container {
-  max-width: 820px;
-  margin: 0 auto;
-}
-
-.hero-badge-tag {
-  display: inline-block;
-  background-color: var(--primary-light);
-  color: var(--primary);
-  font-size: 0.825rem;
-  font-weight: 600;
-  padding: 0.3rem 0.8rem;
-  border-radius: var(--radius-full);
-  margin-bottom: 0.85rem;
-  border: 1px solid var(--primary-muted);
-}
-
-.hero-main-heading {
-  font-size: 2.25rem;
-  font-weight: 800;
-  color: var(--text-main);
-  line-height: 1.25;
-  margin-bottom: 0.85rem;
-}
-
-.hero-lead-text {
-  font-size: 1.05rem;
-  color: var(--text-muted);
-  line-height: 1.6;
-  margin-bottom: 1.75rem;
-}
-
-/* Search Box */
-.hero-search-wrapper {
-  background-color: #ffffff;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 1.25rem 1.5rem;
-  box-shadow: var(--shadow-sm);
-  margin-bottom: 1.25rem;
-}
-
-.hero-search-form {
-  display: grid;
-  grid-template-columns: 1.1fr 1.2fr 1.1fr auto;
-  gap: 1rem;
-  align-items: flex-end;
-}
-
-.search-field-box {
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-}
-
-.search-field-label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-body);
-  margin-bottom: 0.35rem;
-}
-
-.search-field-control {
-  padding: 0.65rem 0.75rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  font-size: 0.925rem;
-  color: var(--text-main);
-  background-color: #ffffff;
-  outline: none;
-  transition: border-color var(--transition-fast);
-}
-
-.search-field-control:focus {
-  border-color: var(--primary);
-}
-
-.search-submit-btn {
-  height: 42px;
-  padding: 0 1.25rem;
-  font-size: 0.95rem;
-}
-
-.hero-areas-list {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.65rem;
-  font-size: 0.875rem;
-  color: var(--text-muted);
-  flex-wrap: wrap;
-}
-
-.hero-areas-list a {
-  color: var(--primary);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.hero-areas-list a:hover {
-  color: var(--primary-hover);
-}
-
-/* Section Blocks */
-.home-section-block {
-  padding: 3.5rem 0;
-}
-
-.alt-section-bg {
-  background-color: #ffffff;
-  border-top: 1px solid var(--border-color);
-  border-bottom: 1px solid var(--border-color);
-}
-
-.section-header-flex {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 2rem;
-  gap: 1.5rem;
-}
-
-.section-category-tag {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--primary);
-  margin-bottom: 0.25rem;
-}
-
-.section-title-text {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--text-main);
-  margin-bottom: 0.35rem;
-}
-
-.section-desc-text {
-  font-size: 0.95rem;
-  color: var(--text-muted);
-  margin: 0;
-}
-
-.section-center-header {
-  max-width: 600px;
-  margin: 0 auto 2.5rem auto;
-}
-
-/* Grids for Showcases */
-.roommates-showcase-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-}
-
-.listings-showcase-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-}
-
-/* Simple Steps Row */
-.simple-steps-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-}
-
-.simple-step-card {
+.home-top-box {
   background-color: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 1.75rem 1.5rem;
-  text-align: center;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
 }
 
-.step-num-badge {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background-color: var(--primary);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 1rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 1rem;
+.home-intro {
+  margin-bottom: 1.25rem;
 }
 
-.simple-step-title {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-main);
-  margin-bottom: 0.5rem;
+.home-intro h1 {
+  margin-bottom: 0.25rem;
 }
 
-.simple-step-text {
-  font-size: 0.875rem;
+.home-intro p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.simple-search-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 0.75rem;
+  align-items: flex-end;
+  margin-bottom: 0.85rem;
+}
+
+.search-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-col label {
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--text-body);
-  line-height: 1.55;
+  margin-bottom: 0.25rem;
+}
+
+.search-col select {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background-color: #ffffff;
+  color: var(--text-main);
+  outline: none;
+}
+
+.search-col select:focus {
+  border-color: var(--primary);
+}
+
+.search-col-btn button {
+  height: 36px;
+  padding: 0 1.25rem;
+}
+
+.quick-area-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.home-list-section {
+  margin-bottom: 2.25rem;
+}
+
+.home-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.home-section-head h2 {
   margin: 0;
 }
 
-/* CTA Bar */
-.simple-cta-bar {
-  background-color: #ffffff;
-  border-top: 1px solid var(--border-color);
-  padding: 3.5rem 0;
+.view-all-link {
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 
-.cta-bar-title {
-  font-size: 1.85rem;
-  font-weight: 700;
-  color: var(--text-main);
-  margin-bottom: 0.5rem;
-}
-
-.cta-bar-text {
-  font-size: 1rem;
-  color: var(--text-muted);
-  margin-bottom: 1.5rem;
-}
-
-.cta-bar-actions {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-/* Responsive */
-@media (max-width: 992px) {
-  .hero-search-form {
-    grid-template-columns: 1fr 1fr;
-  }
-  .roommates-showcase-grid {
+@media (max-width: 768px) {
+  .simple-search-bar {
     grid-template-columns: 1fr;
   }
-  .listings-showcase-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .simple-steps-row {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .hero-main-heading {
-    font-size: 1.75rem;
-  }
-  .hero-search-form {
-    grid-template-columns: 1fr;
-  }
-  .listings-showcase-grid {
-    grid-template-columns: 1fr;
-  }
-  .section-header-flex {
-    flex-direction: column;
-    align-items: flex-start;
+  .search-col-btn button {
+    width: 100%;
   }
 }

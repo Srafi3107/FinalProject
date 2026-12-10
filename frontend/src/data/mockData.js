@@ -1,5 +1,5 @@
-// HomeMatch Mock Data — Realistic Dhaka Urban Housing Dataset
-// Areas: Mirpur, Dhanmondi, Uttara, Mohammadpur, Banani, Gulshan, Bashundhara, Badda, Rampura, Motijheel
+// HomeMatch Mock Data — Realistic Bangladesh Housing Dataset
+// Locations: Dhaka neighborhoods + Chattogram, Gazipur, Savar
 
 export const DHAKA_AREAS = [
   'Mirpur',
@@ -11,34 +11,39 @@ export const DHAKA_AREAS = [
   'Bashundhara',
   'Badda',
   'Rampura',
-  'Motijheel'
+  'Motijheel',
+  'Azimpur',
+  'Gazipur',
+  'Chattogram'
 ];
 
 export const mockListings = [
   {
     id: 1,
-    title: 'Sunny 3-Bed Family/Bachelor Flat near Metro Station',
+    title: '3-Bed Family & Bachelor Flat near Mirpur-10 Metro Station',
     area: 'Mirpur',
-    address: 'Mirpur-12, Block-C, Near MRT Line-6 Station',
-    rent: 22000,
+    address: 'Mirpur-10, Block-C, Near Metro Rail Station, Dhaka',
+    rent: 20000,
     bedrooms: 3,
     bathrooms: 2,
-    size: 1250,
-    furnished: 'Semi-Furnished',
+    size: 1180,
+    furnished: 'Unfurnished',
     hasWifi: true,
     hasGas: true,
-    hasLift: true,
-    hasGenerator: true,
+    hasLift: false,
+    hasGenerator: false,
     tenantType: ['bachelor', 'family', 'job_holder'],
     genderAllowed: 'any',
     isAvailable: true,
-    rating: 4.8,
+    rating: 4.7,
     reviewsCount: 14,
     images: [
-      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&auto=format&fit=crop&q=80'
+      '/images/listings/mirpur_colony.jpg',
+      '/images/listings/bd_stairs.jpg',
+      '/images/listings/bengal_kitchen.jpg',
+      '/images/listings/mirpur_rooftop.jpg'
     ],
-    description: 'Spacious 3-bedroom apartment with great cross-ventilation and natural daylight. Walking distance to Mirpur-12 Metro Rail Station. 24/7 gas supply and dedicated elevator.',
+    description: '3-bedroom middle-class apartment on the 4th floor with mosaic stairs, grilled balcony, and rooftop access. Walking distance to Mirpur-10 Metro Rail Station and local bazar. Titas line gas, WASA water, and caretaker available.',
     owner: {
       id: 101,
       name: 'Engr. Mofazzal Hossain',
@@ -47,18 +52,18 @@ export const mockListings = [
       memberSince: 'March 2024'
     },
     depositMonths: 2,
-    serviceCharge: 3500,
+    serviceCharge: 2000,
     createdAt: '2026-09-28'
   },
   {
     id: 2,
-    title: 'Furnished Bachelor Room Sublet with Attached Balcony',
+    title: 'Single Bachelor Room Sublet with Shared Kitchen in Jigatola',
     area: 'Dhanmondi',
-    address: 'Road 9/A, Near State University & Star Kabab',
-    rent: 9500,
+    address: 'Jigatola, Road 9/A, Dhanmondi, Dhaka 1209',
+    rent: 8500,
     bedrooms: 1,
     bathrooms: 1,
-    size: 260,
+    size: 240,
     furnished: 'Furnished',
     hasWifi: true,
     hasGas: true,
@@ -67,13 +72,14 @@ export const mockListings = [
     tenantType: ['bachelor', 'student', 'job_holder'],
     genderAllowed: 'male',
     isAvailable: true,
-    rating: 4.9,
+    rating: 4.8,
     reviewsCount: 8,
     images: [
-      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&auto=format&fit=crop&q=80'
+      '/images/listings/student_room.jpg',
+      '/images/listings/dhanmondi_jigatola.jpg',
+      '/images/listings/simple_bathroom.jpg'
     ],
-    description: 'Single bachelor room for university student or job holder. Includes single bed, study table, ceiling fan, and high-speed fiber WiFi. Cooking facility available in shared kitchen.',
+    description: 'Clean single room for a university student or job holder in Jigatola, Dhanmondi. Includes single bed, study table, ceiling fan, and broadband WiFi. Shared kitchen with Titas gas and rooftop drying area.',
     owner: {
       id: 102,
       name: 'Kamrul Hasan',
@@ -82,88 +88,18 @@ export const mockListings = [
       memberSince: 'January 2024'
     },
     depositMonths: 1,
-    serviceCharge: 1200,
+    serviceCharge: 1000,
     createdAt: '2026-10-01'
   },
   {
     id: 3,
-    title: 'Modern 2-Bed Apartment with Lift & Full Generator',
+    title: '2-Bed Residential Apartment in Uttara Sector 11',
     area: 'Uttara',
-    address: 'Sector 11, Road 18, Uttara Model Town',
-    rent: 28000,
+    address: 'Sector 11, Road 18, Uttara, Dhaka',
+    rent: 25000,
     bedrooms: 2,
     bathrooms: 2,
-    size: 1100,
-    furnished: 'Furnished',
-    hasWifi: true,
-    hasGas: true,
-    hasLift: true,
-    hasGenerator: true,
-    tenantType: ['family', 'job_holder'],
-    genderAllowed: 'any',
-    isAvailable: true,
-    rating: 4.7,
-    reviewsCount: 19,
-    images: [
-      'https://images.unsplash.com/photo-1560185127-6ed189bf02f4?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&auto=format&fit=crop&q=80'
-    ],
-    description: 'Modern European style finished apartment in peaceful Sector 11. Fully secured building with CCTV surveillance, card access lift, and full load generator backup.',
-    owner: {
-      id: 103,
-      name: 'Begum Shamsunnahar',
-      phone: '01912345678',
-      isVerified: true,
-      memberSince: 'May 2023'
-    },
-    depositMonths: 2,
-    serviceCharge: 4000,
-    createdAt: '2026-09-15'
-  },
-  {
-    id: 4,
-    title: 'Female Student Sublet Seat near NSU & IUB',
-    area: 'Bashundhara',
-    address: 'Block-D, Road 4, Walking distance to NSU Campus',
-    rent: 7500,
-    bedrooms: 1,
-    bathrooms: 1,
-    size: 220,
-    furnished: 'Furnished',
-    hasWifi: true,
-    hasGas: true,
-    hasLift: true,
-    hasGenerator: true,
-    tenantType: ['student'],
-    genderAllowed: 'female',
-    isAvailable: true,
-    rating: 5.0,
-    reviewsCount: 11,
-    images: [
-      'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=800&auto=format&fit=crop&q=80'
-    ],
-    description: 'Exclusive seat for female university students (NSU/IUB/AIUB). 24/7 security guard, biometric entry, shared refrigerator, microwave, and high-speed internet.',
-    owner: {
-      id: 104,
-      name: 'Farhana Akhter',
-      phone: '01671122334',
-      isVerified: true,
-      memberSince: 'August 2024'
-    },
-    depositMonths: 1,
-    serviceCharge: 1500,
-    createdAt: '2026-10-02'
-  },
-  {
-    id: 5,
-    title: 'Spacious 4-Bed Luxury Flat in Prime Banani',
-    area: 'Banani',
-    address: 'Road 11, Block-F, Banani Diplomatic Area',
-    rent: 55000,
-    bedrooms: 4,
-    bathrooms: 4,
-    size: 2250,
+    size: 1080,
     furnished: 'Semi-Furnished',
     hasWifi: true,
     hasGas: true,
@@ -172,48 +108,124 @@ export const mockListings = [
     tenantType: ['family', 'job_holder'],
     genderAllowed: 'any',
     isAvailable: true,
+    rating: 4.6,
+    reviewsCount: 19,
+    images: [
+      '/images/listings/uttara_buildings.jpg',
+      '/images/listings/bd_entryway.jpg',
+      '/images/listings/simple_bedroom.jpg',
+      '/images/listings/bengal_kitchen.jpg'
+    ],
+    description: 'Well-maintained 2-bedroom apartment in peaceful Uttara Sector 11. Features tiled floors, front security gate with darwan, lift, generator backup, and 2 balconies with safety grills.',
+    owner: {
+      id: 103,
+      name: 'Begum Shamsunnahar',
+      phone: '01912345678',
+      isVerified: true,
+      memberSince: 'May 2023'
+    },
+    depositMonths: 2,
+    serviceCharge: 3500,
+    createdAt: '2026-09-15'
+  },
+  {
+    id: 4,
+    title: 'Female Student Seat near NSU & IUB Gate',
+    area: 'Bashundhara',
+    address: 'Block-D, Road 4, Bashundhara R/A, Dhaka',
+    rent: 6500,
+    bedrooms: 1,
+    bathrooms: 1,
+    size: 210,
+    furnished: 'Furnished',
+    hasWifi: true,
+    hasGas: true,
+    hasLift: true,
+    hasGenerator: true,
+    tenantType: ['student'],
+    genderAllowed: 'female',
+    isAvailable: true,
     rating: 4.9,
+    reviewsCount: 11,
+    images: [
+      '/images/listings/bashundhara_area.jpg',
+      '/images/listings/student_room.jpg',
+      '/images/listings/simple_bathroom.jpg'
+    ],
+    description: 'Shared student seat for female students (NSU, IUB, AIUB). 24-hour building guard, CCTV at main gate, shared fridge, and broadband WiFi. Easy walking distance to campus.',
+    owner: {
+      id: 104,
+      name: 'Farhana Akhter',
+      phone: '01671122334',
+      isVerified: true,
+      memberSince: 'August 2024'
+    },
+    depositMonths: 1,
+    serviceCharge: 1200,
+    createdAt: '2026-10-02'
+  },
+  {
+    id: 5,
+    title: '4-Bed Modern Apartment in Banani Model Town',
+    area: 'Banani',
+    address: 'Road 11, Block-F, Banani, Dhaka',
+    rent: 52000,
+    bedrooms: 4,
+    bathrooms: 4,
+    size: 2150,
+    furnished: 'Semi-Furnished',
+    hasWifi: true,
+    hasGas: true,
+    hasLift: true,
+    hasGenerator: true,
+    tenantType: ['family', 'job_holder'],
+    genderAllowed: 'any',
+    isAvailable: true,
+    rating: 4.8,
     reviewsCount: 22,
     images: [
-      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=800&auto=format&fit=crop&q=80'
+      '/images/listings/banani_house.jpg',
+      '/images/listings/bd_entryway.jpg',
+      '/images/listings/simple_bedroom.jpg',
+      '/images/listings/simple_bathroom.jpg'
     ],
-    description: 'Luxury flat with Italian marble tiles, dedicated parking slots, servant room with attached bath, intercom system, and close proximity to Kemal Ataturk Avenue.',
+    description: 'Spacious 4-bedroom apartment in Banani Model Town with ground-floor car parking, lift, full generator backup, intercom, and servant room with attached bath.',
     owner: {
       id: 105,
-      name: 'Barrister Rafiqul Islam',
+      name: 'Rafiqul Islam',
       phone: '01715566778',
       isVerified: true,
       memberSince: 'November 2023'
     },
-    depositMonths: 3,
-    serviceCharge: 6500,
+    depositMonths: 2,
+    serviceCharge: 6000,
     createdAt: '2026-09-20'
   },
   {
     id: 6,
-    title: 'Affordable 2-Bed Bachelor Mess Flat',
+    title: '2-Bed Budget Bachelor & Family Flat in Mohammadpur',
     area: 'Mohammadpur',
-    address: 'Katasur, Near Mohammadpur Bus Stand',
-    rent: 16000,
+    address: 'Tajmahal Road / Katasur, Mohammadpur, Dhaka',
+    rent: 15500,
     bedrooms: 2,
     bathrooms: 2,
-    size: 850,
+    size: 840,
     furnished: 'Unfurnished',
     hasWifi: true,
     hasGas: true,
     hasLift: false,
     hasGenerator: false,
-    tenantType: ['bachelor', 'student'],
+    tenantType: ['bachelor', 'student', 'family'],
     genderAllowed: 'male',
     isAvailable: true,
     rating: 4.3,
     reviewsCount: 6,
     images: [
-      'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=800&auto=format&fit=crop&q=80'
+      '/images/listings/dhanmondi_roof.jpg',
+      '/images/listings/bd_stairs.jpg',
+      '/images/listings/bengal_kitchen.jpg'
     ],
-    description: 'Budget-friendly 2-bedroom flat ideal for 3-4 bachelor students or entry-level job holders. Line gas available. Very accessible to Mohammadpur and Ring Road.',
+    description: 'Affordable 2-bedroom flat on the 3rd floor, suitable for 3-4 students or a small family. Line gas, prepaid electricity meter, and easy bus access from Mohammadpur Bus Stand.',
     owner: {
       id: 106,
       name: 'Abdul Malek',
@@ -222,33 +234,34 @@ export const mockListings = [
       memberSince: 'June 2024'
     },
     depositMonths: 2,
-    serviceCharge: 1800,
+    serviceCharge: 1500,
     createdAt: '2026-09-25'
   },
   {
     id: 7,
-    title: 'Executive Studio Flat with Lake View',
-    area: 'Gulshan',
-    address: 'Gulshan-1, Road 23, Near Hatirjheel Link',
-    rent: 38000,
-    bedrooms: 1,
-    bathrooms: 1,
-    size: 650,
-    furnished: 'Furnished',
+    title: '3-Bed Brick Residential Apartment near Azimpur',
+    area: 'Azimpur',
+    address: 'Azimpur Road, Near Lalbagh, Dhaka',
+    rent: 22000,
+    bedrooms: 3,
+    bathrooms: 2,
+    size: 1200,
+    furnished: 'Unfurnished',
     hasWifi: true,
     hasGas: true,
     hasLift: true,
     hasGenerator: true,
-    tenantType: ['bachelor', 'job_holder'],
+    tenantType: ['family', 'job_holder'],
     genderAllowed: 'any',
     isAvailable: true,
-    rating: 4.9,
+    rating: 4.7,
     reviewsCount: 15,
     images: [
-      'https://images.unsplash.com/photo-1502005229762-ee152478170c?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1536376072261-38c75010e6c9?w=800&auto=format&fit=crop&q=80'
+      '/images/listings/ajimpur_concord.jpg',
+      '/images/listings/dhanmondi_asra.jpg',
+      '/images/listings/bd_stairs.jpg'
     ],
-    description: 'Modern designer studio with panoramic lake views. Smart home lighting, AC included, modular kitchenette, and 24-hour concierge service. Great for corporate executives.',
+    description: 'Red-brick apartment complex in Azimpur close to Dhaka University and New Market. Wide staircase, lift, 24/7 water supply, and secure gated compound.',
     owner: {
       id: 107,
       name: 'Shahidul Alam',
@@ -257,18 +270,18 @@ export const mockListings = [
       memberSince: 'December 2023'
     },
     depositMonths: 2,
-    serviceCharge: 5000,
+    serviceCharge: 3000,
     createdAt: '2026-10-03'
   },
   {
     id: 8,
-    title: 'Quiet 3-Bed Family Flat with Balcony Garden',
+    title: '3-Bed Family Flat in Banasree Block-E',
     area: 'Rampura',
-    address: 'Banasree, Block-E, Road 6',
-    rent: 23000,
+    address: 'Banasree, Block-E, Road 6, Rampura, Dhaka',
+    rent: 21000,
     bedrooms: 3,
     bathrooms: 3,
-    size: 1350,
+    size: 1320,
     furnished: 'Unfurnished',
     hasWifi: true,
     hasGas: true,
@@ -280,10 +293,11 @@ export const mockListings = [
     rating: 4.6,
     reviewsCount: 9,
     images: [
-      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=800&auto=format&fit=crop&q=80'
+      '/images/listings/banasree_building.jpg',
+      '/images/listings/mugda_balcony.jpg',
+      '/images/listings/bengal_kitchen.jpg'
     ],
-    description: 'Calm residential location in Banasree. Broad roads, 2 south-facing balconies, wide drawing-dining space. Pipeline Titas gas and round-the-clock water supply.',
+    description: 'Calm residential flat in Banasree Block-E with 2 grilled balconies, drawing-dining space, Titas pipeline gas, and rooftop access for family use.',
     owner: {
       id: 108,
       name: 'Dr. Nurul Huda',
@@ -292,18 +306,18 @@ export const mockListings = [
       memberSince: 'February 2024'
     },
     depositMonths: 2,
-    serviceCharge: 3000,
+    serviceCharge: 2500,
     createdAt: '2026-09-18'
   },
   {
     id: 9,
-    title: 'Bachelor Sublet Room near Canadian University',
+    title: 'Bachelor Room with Balcony near Pragati Sarani',
     area: 'Badda',
-    address: 'Middle Badda, Near Pragati Sarani',
-    rent: 8000,
+    address: 'Middle Badda, Near Link Road, Dhaka',
+    rent: 7500,
     bedrooms: 1,
     bathrooms: 1,
-    size: 210,
+    size: 200,
     furnished: 'Semi-Furnished',
     hasWifi: true,
     hasGas: true,
@@ -315,10 +329,11 @@ export const mockListings = [
     rating: 4.2,
     reviewsCount: 5,
     images: [
-      'https://images.unsplash.com/photo-1540518614846-7ede433c4ef0?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=800&auto=format&fit=crop&q=80'
+      '/images/listings/mugda_balcony.jpg',
+      '/images/listings/student_room.jpg',
+      '/images/listings/mirpur_rooftop.jpg'
     ],
-    description: 'Convenient sublet room for students or office workers. Quick bus access along Pragati Sarani connecting Rampura, Kuril, and Notun Bazar.',
+    description: 'Simple bachelor room for students or office workers near Middle Badda. Easy bus and rickshaw access along Pragati Sarani to Rampura and Kuril.',
     owner: {
       id: 109,
       name: 'Zahid Hasan',
@@ -332,14 +347,14 @@ export const mockListings = [
   },
   {
     id: 10,
-    title: 'Corporate 3-Bed Flat near Commercial Hub',
+    title: '3-Bed Flat near Motijheel & Dilkusha',
     area: 'Motijheel',
-    address: 'Near Dilkusha & Shapla Chottor',
-    rent: 32000,
+    address: 'Arambagh / Motijheel, Dhaka',
+    rent: 28000,
     bedrooms: 3,
     bathrooms: 2,
-    size: 1400,
-    furnished: 'Furnished',
+    size: 1350,
+    furnished: 'Semi-Furnished',
     hasWifi: true,
     hasGas: true,
     hasLift: true,
@@ -350,10 +365,11 @@ export const mockListings = [
     rating: 4.5,
     reviewsCount: 12,
     images: [
-      'https://images.unsplash.com/photo-1502672023488-70e25813eb80?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1556912173-3bb406ef7e77?w=800&auto=format&fit=crop&q=80'
+      '/images/listings/dhanmondi_building.jpg',
+      '/images/listings/bd_entryway.jpg',
+      '/images/listings/simple_bedroom.jpg'
     ],
-    description: 'Ideal residence for bank officers and commercial professionals working in Motijheel and Dilkusha. 5 minutes from Motijheel Metro station.',
+    description: 'Convenient flat for bank and office employees working in Motijheel and Dilkusha. 5 minutes walk from Motijheel Metro station.',
     owner: {
       id: 110,
       name: 'Mustafizur Rahman',
@@ -362,8 +378,80 @@ export const mockListings = [
       memberSince: 'April 2024'
     },
     depositMonths: 2,
-    serviceCharge: 4500,
+    serviceCharge: 3500,
     createdAt: '2026-09-22'
+  },
+  {
+    id: 11,
+    title: '3-Bed Apartment in South Khulshi, Chattogram',
+    area: 'Chattogram',
+    address: 'South Khulshi Residential Area, Chattogram',
+    rent: 24000,
+    bedrooms: 3,
+    bathrooms: 2,
+    size: 1400,
+    furnished: 'Unfurnished',
+    hasWifi: true,
+    hasGas: true,
+    hasLift: true,
+    hasGenerator: true,
+    tenantType: ['family', 'job_holder'],
+    genderAllowed: 'any',
+    isAvailable: true,
+    rating: 4.7,
+    reviewsCount: 10,
+    images: [
+      '/images/listings/chattogram_khulshi.jpg',
+      '/images/listings/bd_stairs.jpg',
+      '/images/listings/bengal_kitchen.jpg'
+    ],
+    description: 'Bright residential apartment in South Khulshi, Chattogram with hill breeze, separate dining room, lift, and guarded parking area.',
+    owner: {
+      id: 111,
+      name: 'Nurul Absar',
+      phone: '01819223344',
+      isVerified: true,
+      memberSince: 'January 2024'
+    },
+    depositMonths: 2,
+    serviceCharge: 2800,
+    createdAt: '2026-10-04'
+  },
+  {
+    id: 12,
+    title: 'Brick & Tin-Shed Family Village House in Gazipur',
+    area: 'Gazipur',
+    address: 'Kapasia Road, Gazipur Sadar',
+    rent: 8000,
+    bedrooms: 2,
+    bathrooms: 1,
+    size: 950,
+    furnished: 'Unfurnished',
+    hasWifi: false,
+    hasGas: true,
+    hasLift: false,
+    hasGenerator: false,
+    tenantType: ['family'],
+    genderAllowed: 'any',
+    isAvailable: true,
+    rating: 4.5,
+    reviewsCount: 4,
+    images: [
+      '/images/listings/brick_house_bd.jpg',
+      '/images/listings/village_house.jpg',
+      '/images/listings/village_tin_house.jpg'
+    ],
+    description: 'Peaceful independent brick and tin-shed Bangladeshi family house with open front courtyard (uthan), mango trees, and tube-well/water supply in Gazipur.',
+    owner: {
+      id: 112,
+      name: 'Haji Abdur Rahim',
+      phone: '01712998877',
+      isVerified: true,
+      memberSince: 'March 2024'
+    },
+    depositMonths: 1,
+    serviceCharge: 500,
+    createdAt: '2026-10-05'
   }
 ];
 

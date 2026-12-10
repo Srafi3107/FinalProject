@@ -22,7 +22,6 @@ const Favorites = () => {
           if (favorites && favorites.length > 0) {
             setListings(favorites);
           } else {
-            // Fallback to filtering mock listings
             setListings(mockListings.filter((item) => favoriteIds.includes(Number(item.id))));
           }
         }
@@ -39,81 +38,60 @@ const Favorites = () => {
     return () => { isMounted = false; };
   }, [favoriteIds.length]);
 
-  // Filter listings by currently saved IDs
   const savedListings = listings.filter((item) => favoriteIds.includes(Number(item.id)));
-
-  // Area filter
   const displayedListings = savedListings.filter((item) => {
     if (filterArea === 'all') return true;
     return item.area === filterArea;
   });
-
-  // Extract unique areas from saved listings
   const savedAreas = Array.from(new Set(savedListings.map((item) => item.area)));
 
   return (
     <div className="favorites-page">
-      {/* Hero Banner */}
-      <section className="favorites-hero">
-        <div className="container">
-          <div className="favorites-hero-inner">
-            <span className="badge badge-primary">Tenant Saved Collection</span>
-            <h1 className="favorites-title">❤️ My Saved Dhaka Homes</h1>
-            <p className="favorites-subtitle">
-              Shortlisted flats and rooms you've bookmarked for inspection, comparison, and roommate discussions.
-            </p>
-          </div>
+      <div className="container">
+        <div className="favorites-page-top">
+          <h1>Saved Houses</h1>
+          <p className="text-muted">Properties you saved for comparison.</p>
         </div>
-      </section>
 
-      {/* Main Content */}
-      <div className="container favorites-content-container">
         {loading ? (
           <div style={{ textAlign: 'center', padding: '3rem 0' }}>
-            <div className="spinner" style={{ margin: '0 auto 1rem' }}></div>
-            <p className="text-muted">Loading your saved properties...</p>
+            <div className="spinner" style={{ margin: '0 auto 0.75rem' }}></div>
+            <p className="text-muted">Loading saved houses...</p>
           </div>
         ) : savedListings.length > 0 ? (
           <>
-            {/* Control & Filter Row */}
             <div className="favorites-controls-bar card">
               <div className="controls-left">
-                <span className="saved-count-pill">
-                  Saved: <strong>{savedListings.length}</strong> {savedListings.length === 1 ? 'property' : 'properties'}
+                <span>
+                  {savedListings.length} saved {savedListings.length === 1 ? 'property' : 'properties'}
                 </span>
 
                 {savedAreas.length > 1 && (
                   <div className="area-select-box">
-                    <label className="filter-label">Filter by Area:</label>
+                    <label className="filter-label">Area:</label>
                     <select
                       value={filterArea}
                       onChange={(e) => setFilterArea(e.target.value)}
                       className="area-select"
                     >
-                      <option value="all">All Saved Neighborhoods ({savedListings.length})</option>
+                      <option value="all">All ({savedListings.length})</option>
                       {savedAreas.map((area) => (
-                        <option key={area} value={area}>
-                          {area}
-                        </option>
+                        <option key={area} value={area}>{area}</option>
                       ))}
                     </select>
                   </div>
                 )}
               </div>
 
-              <div className="controls-right">
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm clear-all-btn"
-                  onClick={clearAllFavorites}
-                  title="Remove all items from your saved list"
-                >
-                  🗑️ Clear All Saved
-                </button>
-              </div>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={clearAllFavorites}
+              >
+                Clear All
+              </button>
             </div>
 
-            {/* Listings Grid */}
             <div className="favorites-grid">
               {displayedListings.map((listing) => (
                 <ListingCard key={listing.id} listing={listing} />
@@ -121,19 +99,17 @@ const Favorites = () => {
             </div>
           </>
         ) : (
-          /* Empty State */
-          <div className="favorites-empty-card card">
-            <div className="empty-heart-icon">💔</div>
-            <h2 className="empty-heading">No Saved Dhaka Properties Yet</h2>
-            <p className="empty-description">
-              Browse verified flats, bachelor mess rooms, or sublet seats across Dhaka and click the heart icon (🤍) to bookmark properties you like.
+          <div className="card text-center" style={{ padding: '2.5rem 1.5rem' }}>
+            <h2>No saved properties yet</h2>
+            <p className="text-muted" style={{ margin: '0.5rem 0 1.25rem' }}>
+              Click Save on any listing to keep it in this list.
             </p>
-            <div className="empty-actions">
-              <Link to="/listings" className="btn btn-primary btn-lg">
-                🔍 Explore Available Listings
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <Link to="/listings" className="btn btn-primary">
+                Browse Houses
               </Link>
-              <Link to="/roommates" className="btn btn-outline btn-lg">
-                👥 Find Potential Roommates
+              <Link to="/roommates" className="btn btn-outline">
+                Find Roommates
               </Link>
             </div>
           </div>

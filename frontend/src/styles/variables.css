@@ -1,75 +1,75 @@
 /* ==========================================================================
-   HomeMatch Design System Variables
-   Simple, clean, and practical design tokens for Dhaka housing project
+   HomeMatch Design Variables
+   Plain, minimal design tokens
    ========================================================================== */
 
 :root {
-  /* Brand Primary - Clean Professional Blue */
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-active: #1e40af;
+  /* Primary Accent */
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-active: #1e3a8a;
   --primary-light: #eff6ff;
   --primary-muted: #dbeafe;
-  --primary-rgb: 37, 99, 235;
+  --primary-rgb: 29, 78, 216;
 
-  /* Brand Secondary / Accent - Warm Amber */
-  --secondary: #d97706;
-  --secondary-hover: #b45309;
-  --secondary-light: #fffbeb;
-  --secondary-muted: #fef3c7;
-  --secondary-rgb: 217, 119, 6;
+  /* Secondary Accent */
+  --secondary: #475569;
+  --secondary-hover: #334155;
+  --secondary-light: #f8fafc;
+  --secondary-muted: #e2e8f0;
+  --secondary-rgb: 71, 85, 105;
 
-  /* Semantic State Colors */
-  --success: #16a34a;
+  /* State Colors */
+  --success: #15803d;
   --success-bg: #f0fdf4;
-  --warning: #ca8a04;
+  --warning: #b45309;
   --warning-bg: #fefce8;
-  --danger: #dc2626;
+  --danger: #b91c1c;
   --danger-bg: #fef2f2;
-  --info: #0284c7;
+  --info: #0369a1;
   --info-bg: #f0f9ff;
 
-  /* Neutrals & Surfaces */
-  --bg-app: #f8f9fa;
+  /* Surfaces */
+  --bg-app: #f7f7f7;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --bg-dark: #1e293b;
+  --bg-subtle: #f3f4f6;
+  --bg-dark: #f3f4f6;
 
   /* Typography */
-  --text-main: #111827;
+  --text-main: #1f2937;
   --text-body: #374151;
   --text-muted: #6b7280;
   --text-light: #9ca3af;
   --text-inverse: #ffffff;
 
-  --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Borders & Dividers */
-  --border-color: #e5e7eb;
-  --border-hover: #d1d5db;
-  --border-focus: #2563eb;
+  /* Borders */
+  --border-color: #d1d5db;
+  --border-hover: #9ca3af;
+  --border-focus: #1d4ed8;
 
-  /* Elevation & Shadows - Clean, subtle standard shadows */
-  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.07), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 8px 12px -2px rgba(0, 0, 0, 0.08), 0 3px 6px -2px rgba(0, 0, 0, 0.04);
-  --shadow-xl: 0 12px 18px -3px rgba(0, 0, 0, 0.09), 0 4px 8px -2px rgba(0, 0, 0, 0.05);
+  /* Minimal Shadows */
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.08);
+  --shadow-xl: 0 2px 6px rgba(0, 0, 0, 0.1);
 
-  /* Border Radii - Realistic standard UI corners */
+  /* Border Radii */
   --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 10px;
-  --radius-full: 9999px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-full: 4px;
 
   /* Transitions */
-  --transition-fast: 0.15s ease;
-  --transition-base: 0.2s ease;
-  --transition-slow: 0.3s ease;
+  --transition-fast: 0.1s ease;
+  --transition-base: 0.15s ease;
+  --transition-slow: 0.2s ease;
 
-  /* Layout Containers */
-  --container-max-width: 1140px;
-  --navbar-height: 64px;
+  /* Layout */
+  --container-max-width: 1080px;
+  --navbar-height: 58px;
 }

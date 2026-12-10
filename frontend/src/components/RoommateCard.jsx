@@ -35,107 +35,89 @@ const RoommateCard = ({ roommate, candidate, onSendRequest }) => {
 
   return (
     <div className="roommate-card">
-      {/* Top Banner & Avatar Header */}
       <div className="roommate-header">
-        <div className="roommate-avatar-box">
-          <img src={avatar} alt={name} className="roommate-avatar" />
-          {isVerified && <span className="roommate-verify-badge" title="Student ID / NID Verified">✓</span>}
-        </div>
+        <img src={avatar} alt={name} className="roommate-avatar" />
 
         <div className="roommate-title-meta">
           <div className="name-age-row">
             <h3 className="roommate-name">{name}</h3>
-            <span className="roommate-age">({age})</span>
-            <span className={`gender-badge ${gender}`}>
-              {gender === 'female' ? '♀ Female' : '♂ Male'}
+            <span className="roommate-age">
+              {age} yrs, {gender === 'female' ? 'Female' : 'Male'}
             </span>
+            {isVerified && <span className="verified-text">(Verified)</span>}
           </div>
-          <p className="roommate-occupation">{occupation}</p>
-          <span className="roommate-institution">{institution}</span>
+          <p className="roommate-occupation">
+            {occupation}{institution ? ` — ${institution}` : ''}
+          </p>
         </div>
 
-        {/* AI Score Badge */}
-        <div className="roommate-ai-badge" title="Weighted Cosine Similarity + KNN Score">
-          <span className="score-percent">{matchScore}%</span>
-          <span className="score-label">AI Match</span>
-        </div>
-      </div>
-
-      {/* Areas & Budget Row */}
-      <div className="roommate-location-budget">
-        <div className="meta-item">
-          <span className="meta-label">Preferred Areas:</span>
-          <div className="areas-pill-list">
-            {preferredAreas.map((area) => (
-              <span key={area} className="area-badge-chip">📍 {area}</span>
-            ))}
-          </div>
-        </div>
-
-        <div className="meta-item budget-item">
-          <span className="meta-label">Target Budget:</span>
-          <span className="budget-value">৳ {Number(budget).toLocaleString()} <small>/mo</small></span>
+        <div className="roommate-match-score">
+          {matchScore}% match
         </div>
       </div>
 
-      {/* Lifestyle Traits Pill Icons */}
-      <div className="roommate-lifestyle-chips">
-        <span className="trait-chip">
-          {smoking === 'non_smoker' ? '🚭 Non-Smoker' : '🚬 Smoker'}
+      <div className="roommate-meta-line">
+        <div>
+          <span className="meta-label">Areas:</span>{' '}
+          <span>{preferredAreas.join(', ')}</span>
+        </div>
+        <div>
+          <span className="meta-label">Budget:</span>{' '}
+          <strong>৳ {Number(budget).toLocaleString()}/mo</strong>
+        </div>
+      </div>
+
+      <div className="roommate-habits-row">
+        <span className="habit-item">
+          {smoking === 'non_smoker' ? 'Non-smoker' : 'Smoker'}
         </span>
-        <span className="trait-chip">
-          🧼 Cleanliness {cleanliness}/5
+        <span className="habit-item">
+          Cleanliness: {cleanliness}/5
         </span>
-        <span className="trait-chip">
-          {sleepTime === 'early' && '🌅 Early Sleeper'}
-          {sleepTime === 'normal' && '🌙 Normal Hours'}
-          {sleepTime === 'night_owl' && '🦉 Night Owl'}
+        <span className="habit-item">
+          {sleepTime === 'early' && 'Early sleeper'}
+          {sleepTime === 'normal' && 'Normal sleep'}
+          {sleepTime === 'night_owl' && 'Night owl'}
         </span>
-        <span className="trait-chip">
-          {cookingFrequency === 'daily' && '🍳 Cooks Daily'}
-          {cookingFrequency === 'occasional' && '🍳 Occasional'}
-          {cookingFrequency === 'none' && '🥡 Dine Out'}
+        <span className="habit-item">
+          {cookingFrequency === 'daily' && 'Cooks daily'}
+          {cookingFrequency === 'occasional' && 'Cooks sometimes'}
+          {cookingFrequency === 'none' && 'Dines out'}
         </span>
       </div>
 
-      {/* AI Plain-English Reasons Box */}
       {reasons && reasons.length > 0 && (
-        <div className="roommate-reasons-container">
-          <span className="reasons-title">Why AI Matched You:</span>
-          <ul className="reasons-bullet-list">
-            {reasons.map((reason, idx) => (
-              <li key={idx} className="reason-bullet">
-                <span className="bullet-check">✓</span>
-                <span>{reason}</span>
-              </li>
+        <div className="roommate-reasons-box">
+          <span className="reasons-title">Match notes:</span>
+          <ul className="reasons-list">
+            {reasons.slice(0, 3).map((reason, idx) => (
+              <li key={idx}>{reason}</li>
             ))}
           </ul>
         </div>
       )}
 
-      {/* Optional Bio Toggle */}
       {showBio && bio && (
-        <div className="roommate-bio-drawer">
-          <p className="bio-drawer-text">"{bio}"</p>
+        <div className="roommate-bio-box">
+          <p>"{bio}"</p>
         </div>
       )}
 
-      {/* Action Footer */}
       <div className="roommate-card-footer">
         <button
           type="button"
           className="btn-bio-toggle"
           onClick={() => setShowBio(!showBio)}
         >
-          {showBio ? 'Hide Bio' : 'Read Bio'}
+          {showBio ? 'Hide bio' : 'About me'}
         </button>
 
         <button
           type="button"
-          className={`btn ${requestSent ? 'btn-success' : 'btn-primary'} btn-sm roommate-request-btn`}
+          className={`btn ${requestSent ? 'btn-outline' : 'btn-primary'} btn-sm`}
           onClick={handleRequestClick}
         >
-          {requestSent ? '✓ Request Sent' : 'Connect as Roommate'}
+          {requestSent ? 'Request Sent' : 'Send Request'}
         </button>
       </div>
     </div>

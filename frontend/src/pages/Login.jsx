@@ -24,7 +24,6 @@ const Login = () => {
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }));
-    // Clear error for field when user starts typing
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: null }));
     }
@@ -37,7 +36,7 @@ const Login = () => {
     if (!formData.email.trim()) {
       newErrors.email = 'Email address is required.';
     } else if (!emailRegex.test(formData.email.trim())) {
-      newErrors.email = 'Please enter a valid email address (e.g. name@domain.com).';
+      newErrors.email = 'Please enter a valid email address.';
     }
 
     if (!formData.password) {
@@ -71,7 +70,7 @@ const Login = () => {
       const userRole = result.user?.role;
       setStatusMessage({
         type: 'success',
-        text: `Welcome back, ${result.user?.name || 'User'}!`
+        text: `Signed in as ${result.user?.name || 'User'}.`
       });
       setTimeout(() => {
         if (userRole === 'admin') {
@@ -81,16 +80,15 @@ const Login = () => {
         } else {
           navigate('/dashboard');
         }
-      }, 700);
+      }, 500);
     } else {
       setStatusMessage({
         type: 'error',
-        text: result.message || 'Login failed. Please check your credentials.'
+        text: result.message || 'Invalid email or password.'
       });
     }
   };
 
-  // Quick helper for university viva test accounts
   const fillQuickAccount = (email, password) => {
     setFormData({
       email,
@@ -102,7 +100,7 @@ const Login = () => {
   };
 
   const handleQuickDemo = (role) => {
-    const user = demoLogin(role);
+    demoLogin(role);
     if (role === 'admin') navigate('/admin');
     else if (role === 'owner') navigate('/owner-dashboard');
     else navigate('/dashboard');
@@ -112,30 +110,26 @@ const Login = () => {
     <div className="auth-page">
       <div className="container auth-container">
         <div className="auth-card">
-          {/* Header */}
           <div className="auth-header">
-            <div className="auth-badge">Dhaka Housing &amp; Roommate Portal</div>
-            <h1 className="auth-title">Welcome Back</h1>
+            <h1 className="auth-title">Login to HomeMatch</h1>
             <p className="auth-subtitle">
-              Sign in to manage your property listings, view AI roommate matches, or schedule visits.
+              Sign in to manage your listings, preferences, and requests.
             </p>
           </div>
 
-          {/* Status Message */}
           {statusMessage && (
             <div className={`auth-alert alert-${statusMessage.type}`}>
               {statusMessage.text}
             </div>
           )}
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="auth-form" noValidate>
             <Input
-              label="Email Address"
+              label="Email"
               id="login-email"
               name="email"
               type="email"
-              placeholder="e.g. student@univ.edu.bd"
+              placeholder="name@example.com"
               value={formData.email}
               onChange={handleChange}
               error={errors.email}
@@ -151,7 +145,7 @@ const Login = () => {
                 <button
                   type="button"
                   className="link-btn forgot-link"
-                  onClick={() => alert('For demo accounts, please use password: password123')}
+                  onClick={() => alert('For demo accounts, use password: password123')}
                 >
                   Forgot password?
                 </button>
@@ -160,7 +154,7 @@ const Login = () => {
                 id="login-password"
                 name="password"
                 type={showPassword ? 'text' : 'password'}
-                placeholder="Enter your password"
+                placeholder="Enter password"
                 value={formData.password}
                 onChange={handleChange}
                 error={errors.password}
@@ -171,15 +165,13 @@ const Login = () => {
                     type="button"
                     className="password-toggle-btn"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
-                    {showPassword ? '🙈' : '👁️'}
+                    {showPassword ? 'Hide' : 'Show'}
                   </button>
                 }
               />
             </div>
 
-            {/* Remember Me */}
             <div className="form-options">
               <label className="checkbox-label">
                 <input
@@ -188,15 +180,13 @@ const Login = () => {
                   checked={formData.rememberMe}
                   onChange={handleChange}
                 />
-                <span>Remember me on this browser</span>
+                <span>Remember me</span>
               </label>
             </div>
 
-            {/* Submit Button */}
             <Button
               type="submit"
               variant="primary"
-              size="lg"
               fullWidth
               isLoading={isSubmitting}
             >
@@ -204,49 +194,44 @@ const Login = () => {
             </Button>
           </form>
 
-          {/* Quick Viva Demo Accounts */}
           <div className="demo-accounts-box">
-            <span className="demo-title">Viva Demo Test Accounts:</span>
+            <span className="demo-title">Test Accounts (password: password123)</span>
             <div className="demo-pills">
               <button
                 type="button"
                 className="demo-pill"
                 onClick={() => fillQuickAccount('tanvir@homematch.bd', 'password123')}
-                title="Prefill Tanvir (Tenant)"
               >
-                👤 Tenant (tanvir@)
+                Tenant (tanvir@)
               </button>
               <button
                 type="button"
                 className="demo-pill"
                 onClick={() => fillQuickAccount('mofazzal@gmail.com', 'password123')}
-                title="Prefill Mofazzal (Owner)"
               >
-                🏠 Owner (mofazzal@)
+                Owner (mofazzal@)
               </button>
               <button
                 type="button"
                 className="demo-pill"
                 onClick={() => fillQuickAccount('admin@homematch.bd', 'password123')}
-                title="Prefill Admin"
               >
-                🛡️ Admin (admin@)
+                Admin (admin@)
               </button>
             </div>
-            <div style={{ marginTop: '0.65rem', textAlign: 'center' }}>
-              <span style={{ fontSize: '0.725rem', color: 'var(--text-muted)' }}>
-                Offline Fallback: <button type="button" onClick={() => handleQuickDemo('tenant')} style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', textDecoration: 'underline', fontSize: '0.725rem' }}>1-Click Tenant</button> | <button type="button" onClick={() => handleQuickDemo('owner')} style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', textDecoration: 'underline', fontSize: '0.725rem' }}>Owner</button> | <button type="button" onClick={() => handleQuickDemo('admin')} style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', textDecoration: 'underline', fontSize: '0.725rem' }}>Admin</button>
-              </span>
+            <div className="demo-quick-row">
+              Quick login:{' '}
+              <button type="button" className="link-btn" onClick={() => handleQuickDemo('tenant')}>Tenant</button>
+              {' · '}
+              <button type="button" className="link-btn" onClick={() => handleQuickDemo('owner')}>Owner</button>
+              {' · '}
+              <button type="button" className="link-btn" onClick={() => handleQuickDemo('admin')}>Admin</button>
             </div>
           </div>
 
-          {/* Footer Link */}
           <div className="auth-footer">
             <p>
-              Don't have an account yet?{' '}
-              <Link to="/register" className="auth-link">
-                Register as Tenant or Owner
-              </Link>
+              Don't have an account? <Link to="/register">Register</Link>
             </p>
           </div>
         </div>

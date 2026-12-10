@@ -3,10 +3,6 @@ import { Link } from 'react-router-dom';
 import { useFavorites } from '../context/FavoritesContext';
 import './ListingCard.css';
 
-/**
- * ListingCard Component
- * Simple, standard property card for Dhaka housing
- */
 const ListingCard = ({ listing }) => {
   const [imageError, setImageError] = useState(false);
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -36,7 +32,6 @@ const ListingCard = ({ listing }) => {
 
   return (
     <div className="simple-listing-card">
-      {/* Property Photo */}
       <div className="card-image-wrapper">
         {displayImage ? (
           <img
@@ -48,62 +43,44 @@ const ListingCard = ({ listing }) => {
           />
         ) : (
           <div className="card-photo-fallback">
-            <span>🏠 {area}</span>
+            <span>{area}</span>
           </div>
         )}
-
-        {/* Simple Favorite Button */}
-        <button
-          type="button"
-          className={`card-fav-btn ${isFav ? 'is-active' : ''}`}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            toggleFavorite(id, title);
-          }}
-          title={isFav ? 'Remove from saved' : 'Save listing'}
-        >
-          {isFav ? '❤️' : '🤍'}
-        </button>
       </div>
 
-      {/* Card Details */}
       <div className="card-content">
-        {/* Rent Price */}
         <div className="card-rent-row">
-          <span className="card-rent-amount">৳ {rent?.toLocaleString()}</span>
-          <span className="card-rent-period">/ month</span>
+          <span className="card-rent-amount">৳ {rent?.toLocaleString()} <small>/mo</small></span>
+          <button
+            type="button"
+            className={`card-save-text-btn ${isFav ? 'is-saved' : ''}`}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleFavorite(id, title);
+            }}
+          >
+            {isFav ? 'Saved' : 'Save'}
+          </button>
         </div>
 
-        {/* Title */}
         <h3 className="card-property-title">
           <Link to={`/listings/${id}`} title={title}>
             {title}
           </Link>
         </h3>
 
-        {/* Location */}
         <p className="card-location-text">
-          📍 {address || `${area}, Dhaka`}
+          {address || `${area}, Dhaka`}
         </p>
 
-        {/* Key Specs */}
         <div className="card-specs-row">
-          <span>🛏️ {bedrooms} {bedrooms === 1 ? 'Bed' : 'Beds'}</span>
-          <span>&bull;</span>
-          <span>🚿 {bathrooms} {bathrooms === 1 ? 'Bath' : 'Baths'}</span>
-          {size && (
-            <>
-              <span>&bull;</span>
-              <span>📐 {size} sqft</span>
-            </>
-          )}
+          {bedrooms} Bed &middot; {bathrooms} Bath{size ? ` · ${size} sqft` : ''}
         </div>
 
-        {/* Simple Tags */}
         <div className="card-tags-row">
-          <span className="simple-tag tag-type">
-            {isBachelor ? 'Bachelor Friendly' : 'Family Flat'}
+          <span className="simple-tag">
+            {isBachelor ? 'Bachelor / Student' : 'Family'}
           </span>
           {furnished && furnished !== 'Unfurnished' && (
             <span className="simple-tag">{furnished}</span>
@@ -113,7 +90,6 @@ const ListingCard = ({ listing }) => {
           {hasGas && <span className="simple-tag">Gas</span>}
         </div>
 
-        {/* Action Link */}
         <div className="card-action-bar">
           <Link to={`/listings/${id}`} className="btn btn-outline btn-sm card-view-btn">
             View Details

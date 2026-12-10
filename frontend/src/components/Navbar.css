@@ -1,8 +1,3 @@
-/* ==========================================================================
-   Navbar Styles
-   Clean, standard navigation bar for HomeMatch
-   ========================================================================== */
-
 .navbar-header {
   position: sticky;
   top: 0;
@@ -10,7 +5,6 @@
   height: var(--navbar-height);
   background-color: #ffffff;
   border-bottom: 1px solid var(--border-color);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .navbar-container {
@@ -20,173 +14,85 @@
   height: 100%;
 }
 
-/* Brand styling */
 .navbar-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
   text-decoration: none;
 }
 
-.brand-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-sm);
-  background-color: var(--primary);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
+.navbar-brand:hover {
+  text-decoration: none;
 }
 
 .brand-title {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 700;
   color: var(--text-main);
-  line-height: 1.1;
 }
 
-.brand-accent {
-  color: var(--primary);
-}
-
-.brand-subtitle {
-  font-size: 0.65rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
-}
-
-/* Nav links */
 .navbar-nav {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
 }
 
 .nav-link {
-  padding: 0.45rem 0.75rem;
+  padding: 0.4rem 0.65rem;
   color: var(--text-body);
-  font-size: 0.925rem;
+  font-size: 0.9rem;
   font-weight: 500;
   border-radius: var(--radius-sm);
-  transition: all var(--transition-fast);
   text-decoration: none;
 }
 
 .nav-link:hover {
-  color: var(--primary);
-  background-color: var(--primary-light);
+  color: var(--text-main);
+  background-color: var(--bg-subtle);
+  text-decoration: none;
 }
 
 .nav-link.active {
   color: var(--primary);
-  background-color: var(--primary-light);
   font-weight: 600;
+  background-color: var(--primary-light);
 }
 
-.nav-badge-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--danger);
-  color: #ffffff;
-  font-size: 0.75rem;
-  font-weight: 700;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: var(--radius-full);
-  margin-left: 0.35rem;
-}
-
-/* Auth / Profile Actions */
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.5rem;
 }
 
 .nav-user-profile {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-}
-
-.user-info-chip {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  background-color: var(--bg-app);
-  padding: 0.3rem 0.65rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color);
-}
-
-.user-avatar-badge {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background-color: var(--primary);
-  color: #ffffff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  gap: 0.65rem;
 }
 
 .user-display-name {
   font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-main);
-}
-
-.user-role-tag {
-  font-size: 0.7rem;
-  padding: 0.15rem 0.45rem;
-  border-radius: var(--radius-sm);
-  text-transform: capitalize;
-  font-weight: 600;
-  background-color: var(--border-color);
   color: var(--text-body);
+  font-weight: 500;
 }
 
-.role-tenant { background-color: #dbeafe; color: #1e40af; }
-.role-owner { background-color: #dcfce7; color: #166534; }
-.role-admin { background-color: #fef3c7; color: #92400e; }
-
-.logout-btn {
-  font-size: 0.8rem;
-}
-
-/* Mobile Toggle */
 .navbar-toggle {
   display: none;
-  background: transparent;
+  background: #ffffff;
   border: 1px solid var(--border-color);
-  padding: 0.35rem 0.5rem;
+  padding: 0.3rem 0.65rem;
   border-radius: var(--radius-sm);
   color: var(--text-main);
+  font-size: 0.85rem;
   cursor: pointer;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 860px) {
   .navbar-toggle {
-    display: flex;
-    align-items: center;
+    display: inline-block;
   }
 
   .navbar-nav {
@@ -197,11 +103,10 @@
     right: 0;
     background-color: #ffffff;
     border-bottom: 1px solid var(--border-color);
-    padding: 1rem 1.5rem;
+    padding: 0.75rem 1.25rem;
     flex-direction: column;
     align-items: stretch;
-    gap: 1rem;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    gap: 0.75rem;
   }
 
   .navbar-nav.is-open {
@@ -211,12 +116,9 @@
   .nav-links {
     flex-direction: column;
     align-items: stretch;
-    gap: 0.35rem;
   }
 
   .nav-actions {
-    flex-direction: column;
-    align-items: stretch;
     border-top: 1px solid var(--border-color);
     padding-top: 0.75rem;
   }

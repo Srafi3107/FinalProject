@@ -1,65 +1,31 @@
-/* ==========================================================================
-   Listings Page Styles
-   Clean, normal, human-made layout for browsing houses
-   ========================================================================== */
-
 .normal-listings-page {
-  background-color: var(--bg-app);
-  min-height: calc(100vh - var(--navbar-height));
-  padding-bottom: 4rem;
+  padding: 1.75rem 0 3rem 0;
 }
 
-/* Page Header */
-.listings-header-section {
-  background-color: #ffffff;
-  padding: 2.25rem 0 1.75rem 0;
-  border-bottom: 1px solid var(--border-color);
+.listings-page-top {
+  margin-bottom: 1.25rem;
 }
 
-.listings-tag {
-  display: inline-block;
-  background-color: var(--primary-light);
-  color: var(--primary);
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 0.25rem 0.7rem;
-  border-radius: var(--radius-full);
-  margin-bottom: 0.5rem;
-  border: 1px solid var(--primary-muted);
+.listings-page-top h1 {
+  margin-bottom: 0.25rem;
 }
 
-.listings-page-title {
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--text-main);
-  margin: 0 0 0.35rem 0;
-}
-
-.listings-page-desc {
-  font-size: 0.95rem;
-  color: var(--text-muted);
+.listings-page-top p {
   margin: 0;
 }
 
-/* Main Container */
-.listings-main-container {
-  margin-top: 1.75rem;
-}
-
-/* Filter Card */
 .listings-filter-card {
   background-color: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  padding: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 .filter-row-primary {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr;
-  gap: 0.85rem;
+  grid-template-columns: 1.4fr 1fr 1fr 0.85fr 1fr;
+  gap: 0.75rem;
   align-items: flex-end;
 }
 
@@ -69,76 +35,36 @@
 }
 
 .filter-field-label {
-  font-size: 0.775rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--text-body);
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.25rem;
 }
 
-.search-box-inner {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.search-box-inner .search-icon {
-  position: absolute;
-  left: 0.75rem;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.filter-text-input {
+.filter-text-input,
+.filter-dropdown {
   width: 100%;
-  padding: 0.6rem 1.8rem 0.6rem 2.1rem;
+  padding: 0.5rem 0.65rem;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
   color: var(--text-main);
   background-color: #ffffff;
   outline: none;
-  transition: border-color var(--transition-fast);
 }
 
-.filter-text-input:focus {
-  border-color: var(--primary);
-}
-
-.clear-search-btn {
-  position: absolute;
-  right: 0.6rem;
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: 0.8rem;
-  padding: 0.2rem;
-}
-
-.filter-dropdown {
-  padding: 0.6rem 0.65rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  font-size: 0.875rem;
-  color: var(--text-main);
-  background-color: #ffffff;
-  outline: none;
-  cursor: pointer;
-  transition: border-color var(--transition-fast);
-}
-
+.filter-text-input:focus,
 .filter-dropdown:focus {
   border-color: var(--primary);
 }
 
-/* Secondary Controls Row */
 .filter-row-secondary {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 1rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--border-color);
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--bg-subtle);
 }
 
 .filter-sort-wrapper {
@@ -148,75 +74,54 @@
 }
 
 .sort-label {
-  font-size: 0.825rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
-  font-weight: 500;
 }
 
 .sort-dropdown {
-  padding: 0.35rem 0.65rem;
+  padding: 0.3rem 0.55rem;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
-  font-size: 0.825rem;
-  color: var(--text-main);
+  font-size: 0.85rem;
   background-color: #ffffff;
-  cursor: pointer;
 }
 
-.reset-filter-btn {
-  font-size: 0.8rem;
-  padding: 0.35rem 0.75rem;
-}
-
-/* Counter Row */
 .listings-counter-row {
-  margin-bottom: 1.25rem;
-  padding: 0 0.15rem;
-}
-
-.listings-count-text {
-  font-size: 0.95rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
   color: var(--text-muted);
 }
 
-.listings-count-text strong {
-  color: var(--text-main);
-}
-
-/* Listings Grid */
 .normal-listings-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
-/* Loading Box */
 .listings-loading-box {
   text-align: center;
-  padding: 4rem 0;
+  padding: 3rem 0;
   color: var(--text-muted);
 }
 
 .listings-loading-box .spinner {
-  margin: 0 auto 1rem;
+  margin: 0 auto 0.75rem;
 }
 
-/* Pagination */
 .listings-pagination {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 1rem;
-  margin-top: 2.5rem;
+  margin-top: 2rem;
 }
 
 .pagination-info {
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
 }
 
-/* Responsive */
-@media (max-width: 992px) {
+@media (max-width: 900px) {
   .filter-row-primary {
     grid-template-columns: 1fr 1fr;
   }
@@ -225,19 +130,11 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 600px) {
   .filter-row-primary {
     grid-template-columns: 1fr;
   }
   .normal-listings-grid {
     grid-template-columns: 1fr;
-  }
-  .listings-page-title {
-    font-size: 1.6rem;
-  }
-  .filter-row-secondary {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
   }
 }
