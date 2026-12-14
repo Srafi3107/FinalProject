@@ -7,7 +7,7 @@
 }
 
 html {
-  font-size: 15px;
+  font-size: 17px;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -15,7 +15,7 @@ body {
   font-family: var(--font-family);
   background-color: var(--bg-app);
   color: var(--text-body);
-  line-height: 1.55;
+  line-height: 1.6;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -29,19 +29,19 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   color: var(--text-main);
-  font-weight: 600;
-  line-height: 1.3;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
-h1 { font-size: 1.75rem; }
-h2 { font-size: 1.35rem; }
-h3 { font-size: 1.15rem; }
-h4 { font-size: 1rem; }
-h5 { font-size: 0.95rem; }
-h6 { font-size: 0.9rem; }
+h1 { font-size: 2.15rem; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.25rem; }
+h4 { font-size: 1.1rem; }
+h5 { font-size: 1rem; }
+h6 { font-size: 0.95rem; }
 
 p {
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.9rem;
 }
 
 p:last-child {
@@ -64,7 +64,7 @@ img, svg {
 
 button, input, select, textarea {
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .container {
@@ -72,8 +72,8 @@ button, input, select, textarea {
   max-width: var(--container-max-width);
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
+  padding-left: 2.25rem;
+  padding-right: 2.25rem;
 }
 
 .main-content {
@@ -85,15 +85,16 @@ button, input, select, textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  padding: 0.5rem 1rem;
-  font-weight: 500;
-  font-size: 0.9rem;
+  gap: 0.45rem;
+  padding: 0.6rem 1.2rem;
+  font-weight: 600;
+  font-size: 0.98rem;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   cursor: pointer;
   white-space: nowrap;
   text-decoration: none;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .btn:hover {
@@ -126,14 +127,13 @@ button, input, select, textarea {
 
 .btn-outline {
   background-color: #ffffff;
-  color: var(--text-main);
-  border-color: var(--border-color);
+  color: var(--primary);
+  border-color: var(--primary);
 }
 
 .btn-outline:hover {
-  background-color: var(--bg-subtle);
-  border-color: var(--border-hover);
-  color: var(--text-main);
+  background-color: var(--primary-light);
+  color: var(--primary-hover);
 }
 
 .btn-ghost {
@@ -147,27 +147,26 @@ button, input, select, textarea {
 }
 
 .btn-sm {
-  padding: 0.35rem 0.75rem;
-  font-size: 0.85rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.9rem;
 }
 
 .btn-lg {
-  padding: 0.65rem 1.25rem;
-  font-size: 0.95rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 1.05rem;
 }
 
 /* Badges */
 .badge {
-  display: inline-inline;
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.15rem 0.5rem;
-  font-size: 0.75rem;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.82rem;
   font-weight: 600;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
-  background-color: var(--bg-subtle);
+  background-color: #f8fafc;
   color: var(--text-body);
 }
 
@@ -178,25 +177,26 @@ button, input, select, textarea {
 }
 
 .badge-secondary {
-  background-color: var(--bg-subtle);
-  color: var(--text-body);
+  background-color: var(--secondary-light);
+  border-color: var(--secondary-muted);
+  color: var(--secondary);
 }
 
 .badge-success {
   background-color: var(--success-bg);
-  border-color: #bbf7d0;
+  border-color: #86efac;
   color: var(--success);
 }
 
 .badge-warning {
   background-color: var(--warning-bg);
-  border-color: #fde68a;
+  border-color: #fcd34d;
   color: var(--warning);
 }
 
 .badge-info {
   background-color: var(--info-bg);
-  border-color: #bae6fd;
+  border-color: #7dd3fc;
   color: var(--info);
 }
 
@@ -205,29 +205,31 @@ button, input, select, textarea {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 1.25rem;
+  padding: 1.4rem;
+  box-shadow: var(--shadow-xs);
 }
 
 /* Form Controls */
 .form-group {
-  margin-bottom: 1rem;
+  margin-bottom: 1.1rem;
 }
 
 .form-label {
   display: block;
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: 0.95rem;
+  font-weight: 600;
   color: var(--text-main);
   margin-bottom: 0.35rem;
 }
 
 .form-input, .form-select, .form-textarea {
   width: 100%;
-  padding: 0.55rem 0.75rem;
+  padding: 0.6rem 0.85rem;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   background-color: var(--bg-surface);
   color: var(--text-main);
+  font-size: 1rem;
   outline: none;
 }
 
@@ -235,23 +237,23 @@ button, input, select, textarea {
   border-color: var(--primary);
 }
 
-/* Simple Grid helpers */
+/* Grids */
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .grid-4 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .text-center {
@@ -263,8 +265,8 @@ button, input, select, textarea {
 }
 
 .spinner {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border: 3px solid var(--border-color);
   border-top-color: var(--primary);
   border-radius: 50%;
@@ -282,6 +284,9 @@ button, input, select, textarea {
 }
 
 @media (max-width: 640px) {
+  html {
+    font-size: 15px;
+  }
   .grid-2, .grid-3, .grid-4 {
     grid-template-columns: 1fr;
   }

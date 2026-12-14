@@ -7,7 +7,7 @@ const Footer = () => {
     <footer className="footer-root">
       <div className="container footer-inner">
         <div className="footer-left">
-          <strong>HomeMatch</strong> — Dhaka House Rent &amp; Roommate Finder
+          <strong>Home<span>Match</span></strong> &mdash; House Rent &amp; Roommate Finder in Bangladesh
         </div>
         <div className="footer-links-row">
           <Link to="/listings">Houses</Link>

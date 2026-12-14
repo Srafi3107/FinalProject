@@ -1,10 +1,10 @@
 .footer-root {
-  background-color: #ffffff;
-  border-top: 1px solid var(--border-color);
+  background-color: #0f172a;
+  border-top: 3px solid #0f766e;
   margin-top: auto;
-  padding: 1.25rem 0;
-  font-size: 0.85rem;
-  color: var(--text-muted);
+  padding: 1.5rem 0;
+  font-size: 0.95rem;
+  color: #cbd5e1;
 }
 
 .footer-inner {
@@ -16,15 +16,25 @@
 }
 
 .footer-left strong {
-  color: var(--text-main);
+  color: #ffffff;
+  font-size: 1.05rem;
+}
+
+.footer-left strong span {
+  color: #2dd4bf;
 }
 
 .footer-links-row {
   display: flex;
-  gap: 1.25rem;
+  gap: 1.35rem;
   flex-wrap: wrap;
 }
 
 .footer-links-row a {
-  color: var(--text-body);
+  color: #5eead4;
+  font-weight: 500;
+}
+
+.footer-links-row a:hover {
+  color: #ffffff;
 }

@@ -18,10 +18,6 @@ const ListingCard = ({ listing }) => {
     bedrooms,
     bathrooms,
     size,
-    furnished,
-    hasWifi,
-    hasGas,
-    hasLift,
     tenantType = [],
     images = []
   } = listing;
@@ -31,68 +27,45 @@ const ListingCard = ({ listing }) => {
   const isBachelor = tenantType.includes('bachelor') || tenantType.includes('student');
 
   return (
-    <div className="simple-listing-card">
-      <div className="card-image-wrapper">
+    <div className="listing-row-item">
+      <Link to={`/listings/${id}`} className="listing-row-thumb">
         {displayImage ? (
           <img
             src={displayImage}
             alt={title}
-            className="card-photo"
             loading="lazy"
             onError={() => setImageError(true)}
           />
         ) : (
-          <div className="card-photo-fallback">
-            <span>{area}</span>
-          </div>
+          <span className="thumb-placeholder">{area}</span>
         )}
+      </Link>
+
+      <div className="listing-row-main">
+        <h3 className="listing-row-title">
+          <Link to={`/listings/${id}`}>{title}</Link>
+        </h3>
+        <div className="listing-row-loc">{address || area}</div>
+        <div className="listing-row-specs">
+          {bedrooms} Bed &middot; {bathrooms} Bath{size ? ` · ${size} sqft` : ''} &middot; {isBachelor ? 'Bachelor / Student' : 'Family'}
+        </div>
       </div>
 
-      <div className="card-content">
-        <div className="card-rent-row">
-          <span className="card-rent-amount">৳ {rent?.toLocaleString()} <small>/mo</small></span>
+      <div className="listing-row-right">
+        <div className="listing-row-price">৳ {rent?.toLocaleString()}/mo</div>
+        <div className="listing-row-actions">
           <button
             type="button"
-            className={`card-save-text-btn ${isFav ? 'is-saved' : ''}`}
+            className={`row-save-link ${isFav ? 'saved' : ''}`}
             onClick={(e) => {
               e.preventDefault();
-              e.stopPropagation();
               toggleFavorite(id, title);
             }}
           >
             {isFav ? 'Saved' : 'Save'}
           </button>
-        </div>
-
-        <h3 className="card-property-title">
-          <Link to={`/listings/${id}`} title={title}>
-            {title}
-          </Link>
-        </h3>
-
-        <p className="card-location-text">
-          {address || `${area}, Dhaka`}
-        </p>
-
-        <div className="card-specs-row">
-          {bedrooms} Bed &middot; {bathrooms} Bath{size ? ` · ${size} sqft` : ''}
-        </div>
-
-        <div className="card-tags-row">
-          <span className="simple-tag">
-            {isBachelor ? 'Bachelor / Student' : 'Family'}
-          </span>
-          {furnished && furnished !== 'Unfurnished' && (
-            <span className="simple-tag">{furnished}</span>
-          )}
-          {hasWifi && <span className="simple-tag">WiFi</span>}
-          {hasLift && <span className="simple-tag">Lift</span>}
-          {hasGas && <span className="simple-tag">Gas</span>}
-        </div>
-
-        <div className="card-action-bar">
-          <Link to={`/listings/${id}`} className="btn btn-outline btn-sm card-view-btn">
-            View Details
+          <Link to={`/listings/${id}`} className="row-details-link">
+            Details
           </Link>
         </div>
       </div>

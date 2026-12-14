@@ -1,7 +1,9 @@
 import React from 'react';
-import Button from '../common/Button';
+import { useAuth } from '../../context/AuthContext';
+import ProfilePhotoPicker from '../common/ProfilePhotoPicker';
 
 const TenantProfileView = ({ profile, onSwitchTab }) => {
+  const { user, updateAvatar } = useAuth();
   const {
     name,
     email,
@@ -15,6 +17,8 @@ const TenantProfileView = ({ profile, onSwitchTab }) => {
     lifestyleHabits = {}
   } = profile;
 
+  const activeAvatar = user?.avatar !== undefined ? user.avatar : avatar;
+
   // Calculate profile completeness from backend or fallback
   const completenessScore = profile.completeness !== undefined ? profile.completeness : 90;
 
@@ -22,24 +26,26 @@ const TenantProfileView = ({ profile, onSwitchTab }) => {
     <div className="profile-view-stack">
       {/* Main Profile Header Card */}
       <div className="card profile-header-card">
+        <div style={{ marginBottom: '1rem' }}>
+          <ProfilePhotoPicker
+            name={user?.name || name}
+            currentAvatar={activeAvatar}
+            onChangeAvatar={updateAvatar}
+          />
+        </div>
         <div className="profile-avatar-row">
-          <div className="profile-avatar-wrapper">
-            <img src={avatar} alt={name} className="profile-avatar-img" />
-            {isVerified && <span className="avatar-check" title="Verified Badge">✓</span>}
-          </div>
-
           <div className="profile-info-header">
             <div className="profile-name-row">
-              <h2 className="profile-name">{name}</h2>
+              <h2 className="profile-name">{user?.name || name}</h2>
               {isVerified && (
-                <span className="badge badge-success">✓ Student ID / NID Verified</span>
+                <span className="badge badge-success">Verified</span>
               )}
             </div>
             <p className="profile-headline">{occupation} &bull; {university}</p>
             <div className="profile-contacts">
-              <span>📧 {email}</span>
-              <span>📞 {phone}</span>
-              <span>📍 Dhaka, Bangladesh</span>
+              <span>{user?.email || email}</span>
+              <span>{user?.phone || phone}</span>
+              <span>Dhaka, Bangladesh</span>
             </div>
           </div>
         </div>

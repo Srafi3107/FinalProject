@@ -23,7 +23,10 @@ const Navbar = () => {
     <header className="navbar-header">
       <div className="container navbar-container">
         <Link to="/" className="navbar-brand" onClick={closeMenu}>
-          <span className="brand-title">HomeMatch</span>
+          <span className="brand-title">
+            Home<span className="brand-highlight">Match</span>
+          </span>
+          <span className="brand-country">BD</span>
         </Link>
 
         <button
@@ -109,12 +112,32 @@ const Navbar = () => {
           <div className="nav-actions">
             {isAuthenticated && user ? (
               <div className="nav-user-profile">
-                <span className="user-display-name" title={`${user.name} (${user.email})`}>
-                  {user.name.split(' ')[0]} ({user.role})
-                </span>
+                <Link
+                  to={
+                    user.role === 'admin'
+                      ? '/admin'
+                      : user.role === 'owner'
+                      ? '/owner-dashboard'
+                      : '/dashboard'
+                  }
+                  className="nav-user-link"
+                  onClick={closeMenu}
+                  title={`${user.name} (${user.email})`}
+                >
+                  {user.avatar ? (
+                    <img src={user.avatar} alt={user.name} className="nav-user-avatar" />
+                  ) : (
+                    <span className="nav-user-initial">
+                      {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                    </span>
+                  )}
+                  <span className="user-display-name">
+                    {user.name.split(' ')[0]} ({user.role})
+                  </span>
+                </Link>
                 <button
                   type="button"
-                  className="btn btn-outline btn-sm"
+                  className="btn nav-logout-btn btn-sm"
                   onClick={handleLogout}
                 >
                   Logout
@@ -122,10 +145,10 @@ const Navbar = () => {
               </div>
             ) : (
               <>
-                <Link to="/login" className="btn btn-outline btn-sm" onClick={closeMenu}>
+                <Link to="/login" className="btn nav-login-btn btn-sm" onClick={closeMenu}>
                   Login
                 </Link>
-                <Link to="/register" className="btn btn-primary btn-sm" onClick={closeMenu}>
+                <Link to="/register" className="btn btn-secondary btn-sm" onClick={closeMenu}>
                   Register
                 </Link>
               </>

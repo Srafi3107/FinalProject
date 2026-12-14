@@ -24,8 +24,11 @@
 
 .admin-top-header {
   margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border-color);
+  padding: 1.2rem 1.4rem;
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-left: 5px solid #0284c7;
+  border-radius: var(--radius-md);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -34,37 +37,40 @@
 }
 
 .admin-top-header h1 {
+  font-size: 1.8rem;
   margin-bottom: 0.2rem;
 }
 
 .admin-top-header p {
   margin: 0;
+  font-size: 1rem;
 }
 
 .admin-stats-grid {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.85rem;
   flex-wrap: wrap;
 }
 
 .admin-stat-card {
-  background-color: #ffffff;
-  border: 1px solid var(--border-color);
+  background-color: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-top: 3px solid #0284c7;
   border-radius: var(--radius-sm);
-  padding: 0.55rem 0.9rem;
+  padding: 0.6rem 1rem;
   display: flex;
   flex-direction: column;
-  min-width: 110px;
+  min-width: 120px;
 }
 
 .admin-stat-card .stat-number {
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: var(--text-main);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0f172a;
 }
 
 .admin-stat-card .stat-label {
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
 }
 

@@ -4,11 +4,27 @@ import { useToast } from './ToastContext';
 
 export const AuthContext = createContext(null);
 
+const getSavedAvatarForUser = (userObj) => {
+  if (!userObj) return '';
+  try {
+    const map = JSON.parse(localStorage.getItem('homematch_avatars') || '{}');
+    const key = userObj.email || String(userObj.id || '');
+    return map[key] || userObj.avatar || '';
+  } catch {
+    return userObj.avatar || '';
+  }
+};
+
+const attachSavedAvatar = (userObj) => {
+  if (!userObj) return null;
+  return { ...userObj, avatar: getSavedAvatarForUser(userObj) };
+};
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     try {
       const storedUser = localStorage.getItem('homematch_user');
-      return storedUser ? JSON.parse(storedUser) : null;
+      return storedUser ? attachSavedAvatar(JSON.parse(storedUser)) : null;
     } catch (e) {
       return null;
     }
@@ -29,8 +45,9 @@ export const AuthProvider = ({ children }) => {
         try {
           const res = await api.get('/auth/me');
           if (res.data?.success && res.data?.user) {
-            setUser(res.data.user);
-            localStorage.setItem('homematch_user', JSON.stringify(res.data.user));
+            const withAvatar = attachSavedAvatar(res.data.user);
+            setUser(withAvatar);
+            localStorage.setItem('homematch_user', JSON.stringify(withAvatar));
           }
         } catch (error) {
           // If backend offline or token expired
@@ -57,12 +74,13 @@ export const AuthProvider = ({ children }) => {
       const res = await api.post('/auth/register', userData);
       if (res.data?.success) {
         const { token: newToken, user: newUser } = res.data;
+        const withAvatar = attachSavedAvatar(newUser);
         setToken(newToken);
-        setUser(newUser);
+        setUser(withAvatar);
         localStorage.setItem('homematch_token', newToken);
-        localStorage.setItem('homematch_user', JSON.stringify(newUser));
+        localStorage.setItem('homematch_user', JSON.stringify(withAvatar));
         showSuccess(res.data.message || 'Account created successfully!');
-        return { success: true, user: newUser };
+        return { success: true, user: withAvatar };
       }
       return { success: false, message: res.data?.message || 'Registration failed' };
     } catch (error) {
@@ -80,12 +98,13 @@ export const AuthProvider = ({ children }) => {
       const res = await api.post('/auth/login', credentials);
       if (res.data?.success) {
         const { token: newToken, user: loggedUser } = res.data;
+        const withAvatar = attachSavedAvatar(loggedUser);
         setToken(newToken);
-        setUser(loggedUser);
+        setUser(withAvatar);
         localStorage.setItem('homematch_token', newToken);
-        localStorage.setItem('homematch_user', JSON.stringify(loggedUser));
+        localStorage.setItem('homematch_user', JSON.stringify(withAvatar));
         showSuccess(res.data.message || 'Logged in successfully!');
-        return { success: true, user: loggedUser };
+        return { success: true, user: withAvatar };
       }
       return { success: false, message: res.data?.message || 'Login failed' };
     } catch (error) {
@@ -141,12 +160,35 @@ export const AuthProvider = ({ children }) => {
     }
 
     const mockJwt = 'mock_demo_jwt_token_for_viva';
-    setUser(mockProfile);
+    const withAvatar = attachSavedAvatar(mockProfile);
+    setUser(withAvatar);
     setToken(mockJwt);
     localStorage.setItem('homematch_token', mockJwt);
-    localStorage.setItem('homematch_user', JSON.stringify(mockProfile));
+    localStorage.setItem('homematch_user', JSON.stringify(withAvatar));
     showSuccess(`Logged in as Demo ${role.toUpperCase()}!`);
-    return mockProfile;
+    return withAvatar;
+  };
+
+  const updateAvatar = (avatarDataUrl) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, avatar: avatarDataUrl || '' };
+      try {
+        localStorage.setItem('homematch_user', JSON.stringify(updated));
+        const map = JSON.parse(localStorage.getItem('homematch_avatars') || '{}');
+        const key = updated.email || String(updated.id || '');
+        if (avatarDataUrl) {
+          map[key] = avatarDataUrl;
+        } else {
+          delete map[key];
+        }
+        localStorage.setItem('homematch_avatars', JSON.stringify(map));
+      } catch (e) {
+        console.warn('Could not save avatar locally:', e);
+      }
+      return updated;
+    });
+    showSuccess(avatarDataUrl ? 'Profile picture updated.' : 'Profile picture removed.');
   };
 
   return (
@@ -159,7 +201,8 @@ export const AuthProvider = ({ children }) => {
         register: registerUser,
         login: loginUser,
         logout: logoutUser,
-        demoLogin
+        demoLogin,
+        updateAvatar
       }}
     >
       {children}

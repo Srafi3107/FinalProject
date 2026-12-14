@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { mockUsers, mockListings, mockReports } from '../data/mockData';
+import { useAuth } from '../context/AuthContext';
 import { adminService } from '../services/adminService';
 import UsersTable from '../components/admin/UsersTable';
 import ListingApprovalTable from '../components/admin/ListingApprovalTable';
 import ReportsTable from '../components/admin/ReportsTable';
+import ProfilePhotoPicker from '../components/common/ProfilePhotoPicker';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {
+  const { user, updateAvatar } = useAuth();
   const [activeTab, setActiveTab] = useState('users');
   const [users, setUsers] = useState(mockUsers);
   const [listings, setListings] = useState(mockListings);
@@ -181,6 +184,14 @@ const AdminDashboard = () => {
                   <span className="admin-badge-danger">{pendingReportsCount}</span>
                 )}
               </button>
+
+              <button
+                type="button"
+                className={`admin-nav-btn ${activeTab === 'profile' ? 'active' : ''}`}
+                onClick={() => setActiveTab('profile')}
+              >
+                <span className="nav-label">My Profile</span>
+              </button>
             </div>
           </aside>
 
@@ -206,6 +217,21 @@ const AdminDashboard = () => {
                 onResolveReport={handleResolveReport}
                 onDismissReport={handleDismissReport}
               />
+            )}
+
+            {activeTab === 'profile' && (
+              <div className="card" style={{ padding: '1.5rem' }}>
+                <h2 style={{ marginBottom: '1rem' }}>Admin Profile</h2>
+                <ProfilePhotoPicker
+                  name={user?.name || 'Admin'}
+                  currentAvatar={user?.avatar || ''}
+                  onChangeAvatar={updateAvatar}
+                />
+                <div style={{ marginTop: '1rem', fontSize: '0.9rem', color: 'var(--text-body)' }}>
+                  <div><strong>Name:</strong> {user?.name || 'System Administrator'}</div>
+                  <div><strong>Email:</strong> {user?.email || 'admin@homematch.bd'}</div>
+                </div>
+              </div>
             )}
           </main>
         </div>

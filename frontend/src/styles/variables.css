@@ -1,75 +1,75 @@
 /* ==========================================================================
    HomeMatch Design Variables
-   Plain, minimal design tokens
+   Bigger typography & distinct Bangladesh Teal / Amber / Deep Slate palette
    ========================================================================== */
 
 :root {
-  /* Primary Accent */
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
-  --primary-active: #1e3a8a;
-  --primary-light: #eff6ff;
-  --primary-muted: #dbeafe;
-  --primary-rgb: 29, 78, 216;
+  /* Primary Accent - Deep Emerald Teal */
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-active: #134e4a;
+  --primary-light: #f0fdfa;
+  --primary-muted: #99f6e4;
+  --primary-rgb: 15, 118, 110;
 
-  /* Secondary Accent */
-  --secondary: #475569;
-  --secondary-hover: #334155;
-  --secondary-light: #f8fafc;
-  --secondary-muted: #e2e8f0;
-  --secondary-rgb: 71, 85, 105;
+  /* Secondary Accent - Warm Terracotta / Amber */
+  --secondary: #ea580c;
+  --secondary-hover: #c2410c;
+  --secondary-light: #fff7ed;
+  --secondary-muted: #fed7aa;
+  --secondary-rgb: 234, 88, 12;
 
   /* State Colors */
   --success: #15803d;
-  --success-bg: #f0fdf4;
+  --success-bg: #dcfce7;
   --warning: #b45309;
-  --warning-bg: #fefce8;
+  --warning-bg: #fef3c7;
   --danger: #b91c1c;
-  --danger-bg: #fef2f2;
+  --danger-bg: #fee2e2;
   --info: #0369a1;
-  --info-bg: #f0f9ff;
+  --info-bg: #e0f2fe;
 
   /* Surfaces */
-  --bg-app: #f7f7f7;
+  --bg-app: #f1f5f9;
   --bg-surface: #ffffff;
-  --bg-subtle: #f3f4f6;
-  --bg-dark: #f3f4f6;
+  --bg-subtle: #e2e8f0;
+  --bg-dark: #0f172a;
 
   /* Typography */
-  --text-main: #1f2937;
-  --text-body: #374151;
-  --text-muted: #6b7280;
-  --text-light: #9ca3af;
+  --text-main: #0f172a;
+  --text-body: #334155;
+  --text-muted: #475569;
+  --text-light: #64748b;
   --text-inverse: #ffffff;
 
-  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
   --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Borders */
-  --border-color: #d1d5db;
-  --border-hover: #9ca3af;
-  --border-focus: #1d4ed8;
+  --border-color: #cbd5e1;
+  --border-hover: #94a3b8;
+  --border-focus: #0f766e;
 
-  /* Minimal Shadows */
-  --shadow-xs: none;
-  --shadow-sm: none;
-  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.08);
-  --shadow-xl: 0 2px 6px rgba(0, 0, 0, 0.1);
+  /* Clean Elevation */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.07);
+  --shadow-md: 0 4px 10px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 8px 16px rgba(15, 23, 42, 0.1);
+  --shadow-xl: 0 12px 24px rgba(15, 23, 42, 0.12);
 
-  /* Border Radii */
-  --radius-sm: 4px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-xl: 6px;
-  --radius-full: 4px;
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
 
   /* Transitions */
-  --transition-fast: 0.1s ease;
-  --transition-base: 0.15s ease;
-  --transition-slow: 0.2s ease;
+  --transition-fast: 0.12s ease;
+  --transition-base: 0.18s ease;
+  --transition-slow: 0.25s ease;
 
-  /* Layout */
-  --container-max-width: 1080px;
-  --navbar-height: 58px;
+  /* Full-Width Layout */
+  --container-max-width: 100%;
+  --navbar-height: 68px;
 }

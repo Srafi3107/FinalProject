@@ -1,14 +1,17 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { mockRequests, defaultOwnerProfile } from '../data/mockData';
+import { useAuth } from '../context/AuthContext';
 import listingService from '../services/listingService';
 import requestService from '../services/requestService';
 import MyListingsTable from '../components/owner/MyListingsTable';
 import AddListingForm from '../components/owner/AddListingForm';
 import EditListingModal from '../components/owner/EditListingModal';
 import RequestsList from '../components/owner/RequestsList';
+import ProfilePhotoPicker from '../components/common/ProfilePhotoPicker';
 import './OwnerDashboard.css';
 
 const OwnerDashboard = () => {
+  const { user, updateAvatar } = useAuth();
   const [activeTab, setActiveTab] = useState('listings');
   const [ownerListings, setOwnerListings] = useState([]);
   const [loadingListings, setLoadingListings] = useState(true);
@@ -215,18 +218,20 @@ const OwnerDashboard = () => {
                 </div>
 
                 <div className="profile-view-stack">
-                  <div className="profile-avatar-row">
-                    <img
-                      src={defaultOwnerProfile.avatar}
-                      alt={defaultOwnerProfile.name}
-                      className="profile-avatar-img"
+                  <div style={{ marginBottom: '1.25rem' }}>
+                    <ProfilePhotoPicker
+                      name={user?.name || defaultOwnerProfile.name}
+                      currentAvatar={user?.avatar || ''}
+                      onChangeAvatar={updateAvatar}
                     />
+                  </div>
+                  <div className="profile-avatar-row">
                     <div className="profile-info-header">
-                      <h3>{defaultOwnerProfile.name}</h3>
+                      <h3>{user?.name || defaultOwnerProfile.name}</h3>
                       <p className="text-muted">Member since {defaultOwnerProfile.memberSince}</p>
                       <div className="profile-contacts">
-                        <span>Email: {defaultOwnerProfile.email}</span>
-                        <span>Phone: {defaultOwnerProfile.phone}</span>
+                        <span>Email: {user?.email || defaultOwnerProfile.email}</span>
+                        <span>Phone: {user?.phone || defaultOwnerProfile.phone}</span>
                         <span>Dhaka, Bangladesh</span>
                       </div>
                     </div>
