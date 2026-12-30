@@ -1,5 +1,6 @@
 const {
   getAllUsers,
+  setUserVerificationStatus,
   setUserBlockStatus,
   getAdminListings,
   setListingApproval,
@@ -20,14 +21,31 @@ const getUsers = async (req, res, next) => {
 };
 
 /**
+ * @route   PATCH /api/admin/users/:id/verify
+ */
+const toggleVerifyUser = async (req, res, next) => {
+  try {
+    const userId = Number(req.params.id);
+    const { isVerified } = req.body;
+    const result = await setUserVerificationStatus(userId, isVerified);
+    res.json({ success: true, message: 'User verification updated', result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
  * @route   PATCH /api/admin/users/:id/block
  */
 const toggleBlockUser = async (req, res, next) => {
   try {
     const userId = Number(req.params.id);
     const { isBlocked } = req.body;
+    if (userId === req.user.id && isBlocked) {
+      return res.status(400).json({ success: false, message: 'You cannot block your own admin account.' });
+    }
     const result = await setUserBlockStatus(userId, isBlocked);
-    res.json({ success: true, message: `User status updated`, result });
+    res.json({ success: true, message: 'User status updated', result });
   } catch (error) {
     next(error);
   }
@@ -53,7 +71,7 @@ const toggleApproveListing = async (req, res, next) => {
     const listingId = Number(req.params.id);
     const { isApproved } = req.body;
     const result = await setListingApproval(listingId, isApproved);
-    res.json({ success: true, message: `Listing approval updated`, result });
+    res.json({ success: true, message: 'Listing approval updated', result });
   } catch (error) {
     next(error);
   }
@@ -87,6 +105,7 @@ const handleReportStatus = async (req, res, next) => {
 
 module.exports = {
   getUsers,
+  toggleVerifyUser,
   toggleBlockUser,
   getListings,
   toggleApproveListing,

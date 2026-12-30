@@ -16,9 +16,6 @@ const RequestsList = ({ requests = [], onUpdateStatus }) => {
     if (onUpdateStatus) {
       await onUpdateStatus(requestId, newStatus);
     }
-    const label = newStatus === 'accepted' ? 'accepted' : 'declined';
-    setToastMessage(`Request #${requestId} has been marked as ${label} in database.`);
-    setTimeout(() => setToastMessage(null), 3500);
   };
 
   return (

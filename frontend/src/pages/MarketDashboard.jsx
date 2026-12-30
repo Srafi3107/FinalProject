@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -9,7 +9,8 @@ import {
   Legend
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
-import { mockMarketData, DHAKA_AREAS } from '../data/mockData';
+import { DHAKA_AREAS } from '../constants/areas';
+import { marketService } from '../services/marketService';
 import './MarketDashboard.css';
 
 ChartJS.register(
@@ -21,21 +22,37 @@ ChartJS.register(
   Legend
 );
 
+const SOURCE_COLORS = ['#0f766e', '#ea580c', '#0284c7', '#7c3aed'];
+
 const MarketDashboard = () => {
   const [selectedAreaFilter, setSelectedAreaFilter] = useState('all');
+  const [marketData, setMarketData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadMarket = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const { data } = await marketService.getMarketData({
+          area: selectedAreaFilter
+        });
+        if (active) setMarketData(data);
+      } catch (err) {
+        if (active) setError(err.response?.data?.message || 'Could not load market rent data.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    loadMarket();
+    return () => { active = false; };
+  }, [selectedAreaFilter]);
 
   const areaChartData = useMemo(() => {
-    let labels = [...mockMarketData.avgRentByArea.labels];
-    let data = [...mockMarketData.avgRentByArea.data];
-
-    if (selectedAreaFilter !== 'all') {
-      const idx = labels.indexOf(selectedAreaFilter);
-      if (idx !== -1) {
-        labels = [labels[idx]];
-        data = [data[idx]];
-      }
-    }
-
+    const labels = marketData?.avgRentByArea?.labels || [];
+    const data = marketData?.avgRentByArea?.data || [];
     return {
       labels,
       datasets: [
@@ -46,30 +63,20 @@ const MarketDashboard = () => {
         }
       ]
     };
-  }, [selectedAreaFilter]);
+  }, [marketData]);
 
   const groupedComparisonData = useMemo(() => {
+    const labels = marketData?.websiteComparison?.areas || [];
+    const series = marketData?.websiteComparison?.series || [];
     return {
-      labels: mockMarketData.websiteComparison.areas,
-      datasets: [
-        {
-          label: 'Bikroy.com',
-          data: mockMarketData.websiteComparison.bikroy,
-          backgroundColor: '#0f766e'
-        },
-        {
-          label: 'BDhousing.com',
-          data: mockMarketData.websiteComparison.bdHousing,
-          backgroundColor: '#ea580c'
-        },
-        {
-          label: 'TheTolet.com',
-          data: mockMarketData.websiteComparison.theTolet,
-          backgroundColor: '#0284c7'
-        }
-      ]
+      labels,
+      datasets: series.map((s, idx) => ({
+        label: s.source,
+        data: s.data,
+        backgroundColor: SOURCE_COLORS[idx % SOURCE_COLORS.length]
+      }))
     };
-  }, []);
+  }, [marketData]);
 
   const chartOptions = {
     responsive: true,
@@ -79,6 +86,8 @@ const MarketDashboard = () => {
     }
   };
 
+  const areaTable = marketData?.areaTable || [];
+
   return (
     <div className="market-dashboard-page">
       <div className="container">
@@ -86,7 +95,7 @@ const MarketDashboard = () => {
           <div>
             <h1>Bangladesh Rent Market Data</h1>
             <p className="text-muted">
-              Typical monthly rent ranges based on Bikroy.com, BDhousing.com, and TheTolet.com.
+              Monthly rent averages calculated from database records ({marketData?.summary?.totalListings ?? 0} entries).
             </p>
           </div>
 
@@ -102,50 +111,58 @@ const MarketDashboard = () => {
           </select>
         </div>
 
-        {/* Clean HTML Table of Real Rent Ranges */}
-        <div className="market-table-wrap">
-          <table className="market-simple-table">
-            <thead>
-              <tr>
-                <th>Area</th>
-                <th>Single Room / Sublet</th>
-                <th>2-Bed Flat</th>
-                <th>3-Bed Flat</th>
-                <th>Source</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mockMarketData.areaTable
-                .filter((row) => selectedAreaFilter === 'all' || row.area.includes(selectedAreaFilter))
-                .map((row) => (
-                  <tr key={row.area}>
-                    <td><strong>{row.area}</strong></td>
-                    <td>{row.sublet}</td>
-                    <td>{row.twoBed}</td>
-                    <td>{row.threeBed}</td>
-                    <td className="text-muted">{row.source}</td>
+        {loading ? (
+          <div style={{ padding: '2rem 0', color: 'var(--text-muted)' }}>Loading market data...</div>
+        ) : error ? (
+          <div style={{ padding: '2rem 0', color: '#b91c1c' }}>{error}</div>
+        ) : areaTable.length === 0 ? (
+          <div style={{ padding: '2rem 0', color: 'var(--text-muted)' }}>
+            No market rent records found for this area.
+          </div>
+        ) : (
+          <>
+            <div className="market-table-wrap">
+              <table className="market-simple-table">
+                <thead>
+                  <tr>
+                    <th>Area</th>
+                    <th>Single Room / Sublet</th>
+                    <th>2-Bed Flat</th>
+                    <th>3-Bed Flat</th>
+                    <th>Source</th>
                   </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Two Simple Charts */}
-        <div className="market-charts-two">
-          <div className="market-chart-box">
-            <h3>Average Rent by Area (৳ / month)</h3>
-            <div className="chart-canvas-wrap">
-              <Bar data={areaChartData} options={chartOptions} />
+                </thead>
+                <tbody>
+                  {areaTable.map((row) => (
+                    <tr key={row.area}>
+                      <td><strong>{row.area}</strong></td>
+                      <td>{row.sublet}</td>
+                      <td>{row.twoBed}</td>
+                      <td>{row.threeBed}</td>
+                      <td className="text-muted">{row.source}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </div>
 
-          <div className="market-chart-box">
-            <h3>Comparison Across Websites (৳ / month)</h3>
-            <div className="chart-canvas-wrap">
-              <Bar data={groupedComparisonData} options={chartOptions} />
+            <div className="market-charts-two">
+              <div className="market-chart-box">
+                <h3>Average Rent by Area (৳ / month)</h3>
+                <div className="chart-canvas-wrap">
+                  <Bar data={areaChartData} options={chartOptions} />
+                </div>
+              </div>
+
+              <div className="market-chart-box">
+                <h3>Comparison Across Websites (৳ / month)</h3>
+                <div className="chart-canvas-wrap">
+                  <Bar data={groupedComparisonData} options={chartOptions} />
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          </>
+        )}
       </div>
     </div>
   );

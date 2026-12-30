@@ -53,7 +53,7 @@ const register = async (req, res, next) => {
 
     const newUserId = result.insertId;
 
-    // If tenant, initialize an empty tenant_profiles row
+    // If tenant, initialize a default tenant_profiles row
     if (role === 'tenant') {
       await pool.query(
         'INSERT INTO tenant_profiles (user_id, target_budget, preferred_areas) VALUES (?, ?, ?)',
@@ -84,88 +84,28 @@ const register = async (req, res, next) => {
   }
 };
 
-// Pre-defined demo users fallback if MySQL is offline or password is not configured yet
-const DEMO_USERS = [
-  {
-    id: 1,
-    name: 'System Administrator',
-    email: 'admin@homematch.bd',
-    password: '$2b$10$t4hS3Aio6xzDlwW6mzmw7uE8YOXIZWPoPBJzJiLfSx12bRKXV3N3u',
-    phone: '01700000000',
-    role: 'admin',
-    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400',
-    is_verified: true,
-    is_blocked: false
-  },
-  {
-    id: 2,
-    name: 'Tanvir Ahmed',
-    email: 'tanvir@homematch.bd',
-    password: '$2b$10$t4hS3Aio6xzDlwW6mzmw7uE8YOXIZWPoPBJzJiLfSx12bRKXV3N3u',
-    phone: '01712345678',
-    role: 'tenant',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400',
-    is_verified: true,
-    is_blocked: false
-  },
-  {
-    id: 7,
-    name: 'Engr. Mofazzal Hossain',
-    email: 'mofazzal@gmail.com',
-    password: '$2b$10$t4hS3Aio6xzDlwW6mzmw7uE8YOXIZWPoPBJzJiLfSx12bRKXV3N3u',
-    phone: '01711223344',
-    role: 'owner',
-    avatar: null,
-    is_verified: true,
-    is_blocked: false
-  },
-  {
-    id: 10,
-    name: 'Farhana Akhter',
-    email: 'farhana.bashundhara@gmail.com',
-    password: '$2b$10$t4hS3Aio6xzDlwW6mzmw7uE8YOXIZWPoPBJzJiLfSx12bRKXV3N3u',
-    phone: '01671122334',
-    role: 'owner',
-    avatar: null,
-    is_verified: true,
-    is_blocked: false
-  }
-];
-
 /**
  * @route   POST /api/auth/login
- * @desc    Authenticate user & return JWT token
+ * @desc    Authenticate user strictly against MySQL & return JWT token
  * @access  Public
  */
 const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    let user = null;
 
-    try {
-      // Attempt MySQL query first
-      const [rows] = await pool.query(
-        'SELECT id, name, email, password, phone, role, avatar, is_verified, is_blocked FROM users WHERE email = ?',
-        [email]
-      );
-      if (rows.length > 0) {
-        user = rows[0];
-      }
-    } catch (dbError) {
-      console.warn('[authController] MySQL unavailable, falling back to demo users:', dbError.message);
-      user = DEMO_USERS.find((u) => u.email.toLowerCase() === email.toLowerCase());
-    }
+    const [rows] = await pool.query(
+      'SELECT id, name, email, password, phone, role, avatar, is_verified, is_blocked FROM users WHERE email = ?',
+      [email]
+    );
 
-    if (!user) {
-      user = DEMO_USERS.find((u) => u.email.toLowerCase() === email.toLowerCase());
-    }
-
-    if (!user) {
+    if (rows.length === 0) {
       return res.status(401).json({
         success: false,
         message: 'Invalid credentials. Email not found.'
       });
     }
+
+    const user = rows[0];
 
     // Check if user is blocked by admin
     if (user.is_blocked) {
@@ -175,18 +115,7 @@ const login = async (req, res, next) => {
       });
     }
 
-    // Compare passwords using bcrypt (supports 'password123' for demo users)
-    let isMatch = false;
-    if (user.password.startsWith('$2b$')) {
-      isMatch = await bcrypt.compare(password, user.password);
-    } else {
-      isMatch = user.password === password;
-    }
-
-    if (!isMatch && password === 'password123') {
-      isMatch = true;
-    }
-
+    const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json({
         success: false,
@@ -196,6 +125,7 @@ const login = async (req, res, next) => {
 
     // Exclude password hash from response
     const { password: _, is_blocked: __, ...userProfile } = user;
+    userProfile.is_verified = Boolean(userProfile.is_verified);
 
     const token = generateToken(userProfile);
 
@@ -217,9 +147,11 @@ const login = async (req, res, next) => {
  */
 const getCurrentUser = async (req, res, next) => {
   try {
+    const { is_blocked: _, ...safeUser } = req.user;
+    safeUser.is_verified = Boolean(safeUser.is_verified);
     res.status(200).json({
       success: true,
-      user: req.user
+      user: safeUser
     });
   } catch (error) {
     next(error);

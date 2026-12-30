@@ -4,6 +4,7 @@ const { verifyToken } = require('../middleware/authMiddleware');
 const { requireRole } = require('../middleware/roleMiddleware');
 const {
   getUsers,
+  toggleVerifyUser,
   toggleBlockUser,
   getListings,
   toggleApproveListing,
@@ -16,6 +17,7 @@ router.use(verifyToken, requireRole('admin'));
 
 // Users management
 router.get('/users', getUsers);
+router.patch('/users/:id/verify', toggleVerifyUser);
 router.patch('/users/:id/block', toggleBlockUser);
 
 // Listings moderation

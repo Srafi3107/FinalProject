@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DHAKA_AREAS } from '../../data/mockData';
+import { DHAKA_AREAS } from '../../constants/areas';
 import listingService from '../../services/listingService';
 import Button from '../common/Button';
 import Input from '../common/Input';
@@ -17,18 +17,18 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
     furnished: 'Semi-Furnished',
     hasWifi: true,
     hasGas: true,
-    hasLift: true,
+    hasLift: false,
     hasGenerator: false,
     tenantType: ['bachelor', 'student'],
     genderAllowed: 'any',
-    description: '',
-    images: [
-      '/images/listings/uttara_buildings.jpg'
-    ]
+    description: ''
   });
 
+  const [imageUrls, setImageUrls] = useState(['/images/listings/uttara_buildings.jpg']);
+  const [selectedFiles, setSelectedFiles] = useState([]); // { file, preview }
   const [imageUrlInput, setImageUrlInput] = useState('');
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleInputChange = (e) => {
@@ -50,50 +50,61 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
     });
   };
 
-  // Image upload simulation with FileReader (Task 4)
   const handleFileUpload = (e) => {
-    const files = Array.from(e.target.files);
-    files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setFormData((prev) => ({
-          ...prev,
-          images: [...prev.images, reader.result]
-        }));
-      };
-      reader.readAsDataURL(file);
-    });
+    const files = Array.from(e.target.files || []);
+    const entries = files.slice(0, Math.max(0, 5 - selectedFiles.length)).map((file) => ({
+      file,
+      preview: URL.createObjectURL(file)
+    }));
+    setSelectedFiles((prev) => [...prev, ...entries]);
+    e.target.value = '';
   };
 
   const handleAddImageUrl = (e) => {
     e.preventDefault();
     if (!imageUrlInput.trim()) return;
-    setFormData((prev) => ({
-      ...prev,
-      images: [...prev.images, imageUrlInput.trim()]
-    }));
+    setImageUrls((prev) => [...prev, imageUrlInput.trim()]);
     setImageUrlInput('');
   };
 
-  const handleRemoveImage = (indexToRemove) => {
-    setFormData((prev) => ({
-      ...prev,
-      images: prev.images.filter((_, idx) => idx !== indexToRemove)
-    }));
+  const handleRemoveUrl = (idx) => {
+    setImageUrls((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleRemoveFile = (idx) => {
+    setSelectedFiles((prev) => {
+      const target = prev[idx];
+      if (target?.preview) URL.revokeObjectURL(target.preview);
+      return prev.filter((_, i) => i !== idx);
+    });
   };
 
   const validate = () => {
     const errs = {};
-    if (!formData.title.trim()) errs.title = 'Title is required.';
-    if (!formData.address.trim()) errs.address = 'Specific address is required.';
-    if (!formData.rent || Number(formData.rent) <= 0) errs.rent = 'Valid monthly rent is required.';
-    if (formData.tenantType.length === 0) errs.tenantType = 'Select at least one allowed tenant category.';
-    if (formData.images.length === 0) errs.images = 'Please provide at least one photo.';
+    if (!formData.title.trim() || formData.title.trim().length < 5) {
+      errs.title = 'Title must be at least 5 characters.';
+    }
+    if (!formData.address.trim() || formData.address.trim().length < 5) {
+      errs.address = 'Address must be at least 5 characters.';
+    }
+    if (!formData.rent || Number(formData.rent) < 1000) {
+      errs.rent = 'Rent must be at least ৳1,000.';
+    }
+    if (!formData.size || Number(formData.size) < 50) {
+      errs.size = 'Size must be at least 50 sqft.';
+    }
+    if (formData.tenantType.length === 0) {
+      errs.tenantType = 'Select at least one tenant type.';
+    }
+    if (imageUrls.length === 0 && selectedFiles.length === 0) {
+      errs.images = 'Add at least one photo or image URL.';
+    }
     return errs;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitError(null);
     const formErrors = validate();
     if (Object.keys(formErrors).length > 0) {
       setErrors(formErrors);
@@ -101,54 +112,43 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
     }
 
     setIsSubmitting(true);
-
-    const payload = {
-      title: formData.title,
-      area: formData.area,
-      address: formData.address,
-      rent: Number(formData.rent),
-      serviceCharge: Number(formData.serviceCharge || 0),
-      bedrooms: Number(formData.bedrooms),
-      bathrooms: Number(formData.bathrooms),
-      sizeSqft: Number(formData.size),
-      size: Number(formData.size),
-      furnished: formData.furnished,
-      hasWifi: formData.hasWifi,
-      hasGas: formData.hasGas,
-      hasLift: formData.hasLift,
-      hasGenerator: formData.hasGenerator,
-      tenantType: formData.tenantType,
-      genderAllowed: formData.genderAllowed,
-      description: formData.description,
-      imageUrls: formData.images
-    };
-
     try {
-      const res = await listingService.createListing(payload);
-      setIsSubmitting(false);
+      const fd = new FormData();
+      fd.append('title', formData.title.trim());
+      fd.append('area', formData.area);
+      fd.append('address', formData.address.trim());
+      fd.append('rent', String(Number(formData.rent)));
+      fd.append('serviceCharge', String(Number(formData.serviceCharge || 0)));
+      fd.append('bedrooms', String(Number(formData.bedrooms)));
+      fd.append('bathrooms', String(Number(formData.bathrooms)));
+      fd.append('sizeSqft', String(Number(formData.size)));
+      fd.append('furnished', formData.furnished);
+      fd.append('hasWifi', String(formData.hasWifi));
+      fd.append('hasGas', String(formData.hasGas));
+      fd.append('hasLift', String(formData.hasLift));
+      fd.append('hasGenerator', String(formData.hasGenerator));
+      fd.append('tenantType', JSON.stringify(formData.tenantType));
+      fd.append('genderAllowed', formData.genderAllowed);
+      fd.append('description', formData.description.trim());
+      if (imageUrls.length > 0) {
+        fd.append('imageUrls', JSON.stringify(imageUrls));
+      }
+      selectedFiles.forEach((entry) => {
+        fd.append('photos', entry.file);
+      });
+
+      const res = await listingService.createListing(fd);
       if (res.data?.success && res.data.listing) {
+        selectedFiles.forEach((entry) => URL.revokeObjectURL(entry.preview));
         onAddListing(res.data.listing);
-        return;
+      } else {
+        setSubmitError(res.data?.message || 'Could not publish listing.');
       }
     } catch (err) {
-      console.warn('[AddListingForm] API failed or backend offline, falling back to local state:', err.message);
+      setSubmitError(err.response?.data?.message || 'Failed to publish listing.');
+    } finally {
+      setIsSubmitting(false);
     }
-
-    // Fallback: local state update
-    setIsSubmitting(false);
-    onAddListing({
-      ...formData,
-      id: Date.now(),
-      rent: Number(formData.rent),
-      serviceCharge: Number(formData.serviceCharge || 0),
-      bedrooms: Number(formData.bedrooms),
-      bathrooms: Number(formData.bathrooms),
-      size: Number(formData.size),
-      isAvailable: true,
-      rating: 5.0,
-      reviewsCount: 1,
-      createdAt: new Date().toISOString().split('T')[0]
-    });
   };
 
   return (
@@ -157,16 +157,21 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
         <div>
           <h2 className="card-title">Add New Property Listing</h2>
           <p className="card-desc">
-            Post an apartment, sublet room, or student mess flat for Dhaka tenants.
+            Post an apartment, sublet room, or student flat for rent.
           </p>
         </div>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>
-          ✕ Close
+          Close
         </button>
       </div>
 
+      {submitError && (
+        <div style={{ padding: '0.7rem 1rem', borderRadius: '6px', marginBottom: '1rem', background: '#fee2e2', color: '#b91c1c', fontSize: '0.875rem' }}>
+          {submitError}
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="dashboard-form" noValidate>
-        {/* Title */}
         <Input
           label="Listing Title"
           name="title"
@@ -177,11 +182,10 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
           required
         />
 
-        {/* Area & Address */}
         <div className="form-row-2">
           <div className="form-group">
             <label className="form-label">
-              Dhaka Area <span className="input-required-star">*</span>
+              Area <span className="input-required-star">*</span>
             </label>
             <select
               name="area"
@@ -206,7 +210,6 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
           />
         </div>
 
-        {/* Rent & Service Charge */}
         <div className="form-row-2">
           <Input
             label="Monthly Rent (BDT)"
@@ -223,22 +226,16 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
             label="Service Charge (BDT / month)"
             name="serviceCharge"
             type="number"
-            placeholder="e.g. 3000 (Gas, water, guard)"
+            placeholder="e.g. 3000"
             value={formData.serviceCharge}
             onChange={handleInputChange}
           />
         </div>
 
-        {/* Bed, Bath, Size, Furnished */}
         <div className="form-row-4">
           <div className="form-group">
             <label className="form-label">Bedrooms</label>
-            <select
-              name="bedrooms"
-              value={formData.bedrooms}
-              onChange={handleInputChange}
-              className="form-select"
-            >
+            <select name="bedrooms" value={formData.bedrooms} onChange={handleInputChange} className="form-select">
               <option value="1">1 Bed (Sublet)</option>
               <option value="2">2 Beds</option>
               <option value="3">3 Beds</option>
@@ -248,12 +245,7 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
 
           <div className="form-group">
             <label className="form-label">Bathrooms</label>
-            <select
-              name="bathrooms"
-              value={formData.bathrooms}
-              onChange={handleInputChange}
-              className="form-select"
-            >
+            <select name="bathrooms" value={formData.bathrooms} onChange={handleInputChange} className="form-select">
               <option value="1">1 Bath</option>
               <option value="2">2 Baths</option>
               <option value="3">3 Baths</option>
@@ -263,24 +255,13 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
 
           <div className="form-group">
             <label className="form-label">Size (sqft)</label>
-            <input
-              type="number"
-              name="size"
-              value={formData.size}
-              onChange={handleInputChange}
-              className="form-input"
-              placeholder="e.g. 1100"
-            />
+            <input type="number" name="size" value={formData.size} onChange={handleInputChange} className="form-input" placeholder="e.g. 1100" />
+            {errors.size && <span className="field-error-text">{errors.size}</span>}
           </div>
 
           <div className="form-group">
             <label className="form-label">Furnishing</label>
-            <select
-              name="furnished"
-              value={formData.furnished}
-              onChange={handleInputChange}
-              className="form-select"
-            >
+            <select name="furnished" value={formData.furnished} onChange={handleInputChange} className="form-select">
               <option value="Furnished">Furnished</option>
               <option value="Semi-Furnished">Semi-Furnished</option>
               <option value="Unfurnished">Unfurnished</option>
@@ -288,53 +269,28 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
           </div>
         </div>
 
-        {/* Facilities Checkboxes */}
         <div className="form-group">
           <label className="form-label">Available Facilities</label>
           <div className="checkbox-pills-row">
             <label className={`checkbox-pill ${formData.hasWifi ? 'checked' : ''}`}>
-              <input
-                type="checkbox"
-                name="hasWifi"
-                checked={formData.hasWifi}
-                onChange={handleInputChange}
-              />
-              <span>📶 WiFi Internet</span>
+              <input type="checkbox" name="hasWifi" checked={formData.hasWifi} onChange={handleInputChange} />
+              <span>WiFi Internet</span>
             </label>
-
             <label className={`checkbox-pill ${formData.hasGas ? 'checked' : ''}`}>
-              <input
-                type="checkbox"
-                name="hasGas"
-                checked={formData.hasGas}
-                onChange={handleInputChange}
-              />
-              <span>🔥 Gas Line Supply</span>
+              <input type="checkbox" name="hasGas" checked={formData.hasGas} onChange={handleInputChange} />
+              <span>Gas Supply</span>
             </label>
-
             <label className={`checkbox-pill ${formData.hasLift ? 'checked' : ''}`}>
-              <input
-                type="checkbox"
-                name="hasLift"
-                checked={formData.hasLift}
-                onChange={handleInputChange}
-              />
-              <span>🛗 Lift / Elevator</span>
+              <input type="checkbox" name="hasLift" checked={formData.hasLift} onChange={handleInputChange} />
+              <span>Lift / Elevator</span>
             </label>
-
             <label className={`checkbox-pill ${formData.hasGenerator ? 'checked' : ''}`}>
-              <input
-                type="checkbox"
-                name="hasGenerator"
-                checked={formData.hasGenerator}
-                onChange={handleInputChange}
-              />
-              <span>⚡ Generator Backup</span>
+              <input type="checkbox" name="hasGenerator" checked={formData.hasGenerator} onChange={handleInputChange} />
+              <span>Generator Backup</span>
             </label>
           </div>
         </div>
 
-        {/* Tenant Type & Gender Allowed */}
         <div className="form-row-2">
           <div className="form-group">
             <label className="form-label">
@@ -345,11 +301,7 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
                 const checked = formData.tenantType.includes(type);
                 return (
                   <label key={type} className={`checkbox-pill ${checked ? 'checked' : ''}`}>
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => handleTenantTypeToggle(type)}
-                    />
+                    <input type="checkbox" checked={checked} onChange={() => handleTenantTypeToggle(type)} />
                     <span>{type === 'job_holder' ? 'Job Holder' : type.charAt(0).toUpperCase() + type.slice(1)}</span>
                   </label>
                 );
@@ -360,20 +312,14 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
 
           <div className="form-group">
             <label className="form-label">Gender Restriction</label>
-            <select
-              name="genderAllowed"
-              value={formData.genderAllowed}
-              onChange={handleInputChange}
-              className="form-select"
-            >
+            <select name="genderAllowed" value={formData.genderAllowed} onChange={handleInputChange} className="form-select">
               <option value="any">Any (Family / Male / Female)</option>
-              <option value="male">Male Only (Bachelor / Students)</option>
-              <option value="female">Female Only (Working Women / Female Students)</option>
+              <option value="male">Male Only</option>
+              <option value="female">Female Only</option>
             </select>
           </div>
         </div>
 
-        {/* Task 4: Image Upload with Preview */}
         <div className="form-group">
           <label className="form-label">
             Property Photos <span className="input-required-star">*</span>
@@ -381,48 +327,36 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
           <div className="image-uploader-box">
             <div className="upload-options-row">
               <label className="file-upload-btn btn btn-outline btn-sm">
-                📁 Upload from Device
-                <input
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  onChange={handleFileUpload}
-                  style={{ display: 'none' }}
-                />
+                Upload from Device (max 5)
+                <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={handleFileUpload} style={{ display: 'none' }} />
               </label>
 
               <div className="url-add-box">
                 <input
-                  type="url"
-                  placeholder="Or paste image URL (Unsplash, etc.)..."
+                  type="text"
+                  placeholder="Or paste image URL..."
                   value={imageUrlInput}
                   onChange={(e) => setImageUrlInput(e.target.value)}
                   className="url-input"
                 />
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={handleAddImageUrl}
-                >
+                <button type="button" className="btn btn-secondary btn-sm" onClick={handleAddImageUrl}>
                   Add URL
                 </button>
               </div>
             </div>
 
-            {/* Thumbnail Preview Grid */}
             <div className="image-previews-grid">
-              {formData.images.map((imgSrc, idx) => (
-                <div key={idx} className="preview-thumb-card">
-                  <img src={imgSrc} alt={`Property upload ${idx + 1}`} />
-                  {idx === 0 && <span className="cover-badge">Cover Photo</span>}
-                  <button
-                    type="button"
-                    className="remove-img-btn"
-                    onClick={() => handleRemoveImage(idx)}
-                    title="Remove image"
-                  >
-                    ✕
-                  </button>
+              {selectedFiles.map((entry, idx) => (
+                <div key={`file-${idx}`} className="preview-thumb-card">
+                  <img src={entry.preview} alt={`Upload ${idx + 1}`} />
+                  <button type="button" className="remove-img-btn" onClick={() => handleRemoveFile(idx)}>✕</button>
+                </div>
+              ))}
+              {imageUrls.map((imgSrc, idx) => (
+                <div key={`url-${idx}`} className="preview-thumb-card">
+                  <img src={imgSrc} alt={`Property ${idx + 1}`} />
+                  {selectedFiles.length === 0 && idx === 0 && <span className="cover-badge">Cover</span>}
+                  <button type="button" className="remove-img-btn" onClick={() => handleRemoveUrl(idx)}>✕</button>
                 </div>
               ))}
             </div>
@@ -430,35 +364,23 @@ const AddListingForm = ({ onAddListing, onCancel }) => {
           </div>
         </div>
 
-        {/* Description */}
         <div className="form-group">
-          <label className="form-label">Property Description &amp; House Rules</label>
+          <label className="form-label">Description &amp; House Rules</label>
           <textarea
             name="description"
             rows="4"
             className="form-textarea"
-            placeholder="Describe room layout, nearby landmarks (metro, bus stop), utilities, and security deposit terms..."
+            placeholder="Describe room layout, nearby landmarks, utilities, and deposit terms..."
             value={formData.description}
             onChange={handleInputChange}
           ></textarea>
         </div>
 
-        {/* Action Buttons */}
         <div className="form-actions-row">
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            isLoading={isSubmitting}
-          >
+          <Button type="submit" variant="primary" size="lg" isLoading={isSubmitting}>
             Publish Property Listing
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="lg"
-            onClick={onCancel}
-          >
+          <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
             Cancel
           </Button>
         </div>

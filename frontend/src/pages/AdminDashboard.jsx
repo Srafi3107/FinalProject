@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { mockUsers, mockListings, mockReports } from '../data/mockData';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { adminService } from '../services/adminService';
 import UsersTable from '../components/admin/UsersTable';
 import ListingApprovalTable from '../components/admin/ListingApprovalTable';
@@ -10,109 +10,110 @@ import './AdminDashboard.css';
 
 const AdminDashboard = () => {
   const { user, updateAvatar } = useAuth();
-  const [activeTab, setActiveTab] = useState('users');
-  const [users, setUsers] = useState(mockUsers);
-  const [listings, setListings] = useState(mockListings);
-  const [reports, setReports] = useState(mockReports);
-  const [toastMessage, setToastMessage] = useState(null);
+  const { showSuccess, showError } = useToast();
 
-  const showToast = (msg) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
-  };
+  const [activeTab, setActiveTab] = useState('users');
+  const [users, setUsers] = useState([]);
+  const [listings, setListings] = useState([]);
+  const [reports, setReports] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchAdminData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [usersRes, listingsRes, reportsRes] = await Promise.all([
+        adminService.getUsers(),
+        adminService.getListings(),
+        adminService.getReports()
+      ]);
+      setUsers(usersRes.users || []);
+      setListings(listingsRes.listings || []);
+      setReports(reportsRes.reports || []);
+    } catch (err) {
+      showError(err.response?.data?.message || 'Failed to load admin data.');
+    } finally {
+      setLoading(false);
+    }
+  }, [showError]);
 
   useEffect(() => {
-    let isMounted = true;
-    const fetchAdminData = async () => {
-      try {
-        const [usersRes, listingsRes, reportsRes] = await Promise.all([
-          adminService.getUsers(),
-          adminService.getListings(),
-          adminService.getReports()
-        ]);
-        if (isMounted) {
-          if (usersRes.users?.length > 0) setUsers(usersRes.users);
-          if (listingsRes.listings?.length > 0) setListings(listingsRes.listings);
-          if (reportsRes.reports?.length > 0) setReports(reportsRes.reports);
-        }
-      } catch (e) {
-        // Fallback already populated
-      }
-    };
-
     fetchAdminData();
-    return () => { isMounted = false; };
-  }, []);
+  }, [fetchAdminData]);
 
-  const handleToggleVerify = (userId) => {
-    setUsers((prev) =>
-      prev.map((u) => {
-        if (u.id === userId) {
-          const newState = !u.isVerified;
-          showToast(`Updated verification for ${u.name}.`);
-          return { ...u, isVerified: newState };
-        }
-        return u;
-      })
-    );
+  const handleToggleVerify = async (userId) => {
+    const target = users.find((u) => u.id === userId);
+    if (!target) return;
+    const nextVerified = !target.isVerified;
+    try {
+      await adminService.setUserVerificationStatus(userId, nextVerified);
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === userId ? { ...u, isVerified: nextVerified, is_verified: nextVerified } : u
+        )
+      );
+      showSuccess(`${target.name} ${nextVerified ? 'verified' : 'verification revoked'}.`);
+    } catch (err) {
+      showError(err.response?.data?.message || 'Could not update verification status.');
+    }
   };
 
   const handleToggleBlock = async (userId) => {
-    const target = users.find(u => u.id === userId);
-    const nextBlock = !(target?.is_blocked || target?.status === 'blocked');
-    await adminService.setUserBlockStatus(userId, nextBlock);
-
-    setUsers((prev) =>
-      prev.map((u) => {
-        if (u.id === userId) {
-          showToast(`${u.name} has been ${nextBlock ? 'blocked' : 'unblocked'}.`);
-          return { ...u, is_blocked: nextBlock, status: nextBlock ? 'blocked' : 'active' };
-        }
-        return u;
-      })
-    );
+    const target = users.find((u) => u.id === userId);
+    if (!target) return;
+    const nextBlock = !(target.is_blocked || target.status === 'blocked');
+    try {
+      await adminService.setUserBlockStatus(userId, nextBlock);
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === userId
+            ? { ...u, is_blocked: nextBlock, isBlocked: nextBlock, status: nextBlock ? 'blocked' : 'active' }
+            : u
+        )
+      );
+      showSuccess(`${target.name} has been ${nextBlock ? 'blocked' : 'unblocked'}.`);
+    } catch (err) {
+      showError(err.response?.data?.message || 'Could not update user status.');
+    }
   };
 
   const handleToggleApproval = async (listingId) => {
-    const target = listings.find(l => l.id === listingId);
-    const nextApproved = !target?.is_approved;
-    await adminService.setListingApproval(listingId, nextApproved);
-
-    setListings((prev) =>
-      prev.map((l) => {
-        if (l.id === listingId) {
-          showToast(`Listing #${listingId} ${nextApproved ? 'approved' : 'marked pending'}.`);
-          return { ...l, is_approved: nextApproved, isApproved: nextApproved };
-        }
-        return l;
-      })
-    );
+    const target = listings.find((l) => l.id === listingId);
+    if (!target) return;
+    const nextApproved = !(target.is_approved ?? target.isApproved);
+    try {
+      await adminService.setListingApproval(listingId, nextApproved);
+      setListings((prev) =>
+        prev.map((l) =>
+          l.id === listingId ? { ...l, is_approved: nextApproved, isApproved: nextApproved } : l
+        )
+      );
+      showSuccess(`Listing #${listingId} ${nextApproved ? 'approved' : 'unapproved'}.`);
+    } catch (err) {
+      showError(err.response?.data?.message || 'Could not update listing approval.');
+    }
   };
 
-  const handleResolveReport = async (reportId) => {
-    await adminService.updateReportStatus(reportId, 'resolved');
-    setReports((prev) =>
-      prev.map((r) => {
-        if (r.id === reportId) {
-          showToast(`Report #${reportId} resolved.`);
-          return { ...r, status: 'resolved' };
-        }
-        return r;
-      })
-    );
+  const handleRemoveListing = async (listingId) => {
+    if (!window.confirm('Are you sure you want to permanently remove this listing?')) return;
+    try {
+      await adminService.deleteListing(listingId);
+      setListings((prev) => prev.filter((l) => l.id !== listingId));
+      showSuccess(`Listing #${listingId} removed.`);
+    } catch (err) {
+      showError(err.response?.data?.message || 'Could not remove listing.');
+    }
   };
 
-  const handleDismissReport = async (reportId) => {
-    await adminService.updateReportStatus(reportId, 'dismissed');
-    setReports((prev) =>
-      prev.map((r) => {
-        if (r.id === reportId) {
-          showToast(`Report #${reportId} dismissed.`);
-          return { ...r, status: 'dismissed' };
-        }
-        return r;
-      })
-    );
+  const handleUpdateReportStatus = async (reportId, status) => {
+    try {
+      await adminService.updateReportStatus(reportId, status);
+      setReports((prev) =>
+        prev.map((r) => (r.id === reportId ? { ...r, status } : r))
+      );
+      showSuccess(`Report #${reportId} marked as ${status}.`);
+    } catch (err) {
+      showError(err.response?.data?.message || 'Could not update report status.');
+    }
   };
 
   const pendingListingsCount = listings.filter((l) => !l.is_approved && !l.isApproved).length;
@@ -120,12 +121,6 @@ const AdminDashboard = () => {
 
   return (
     <div className="admin-page">
-      {toastMessage && (
-        <div className="admin-floating-toast">
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
       <div className="container">
         <div className="admin-top-header">
           <div>
@@ -196,42 +191,51 @@ const AdminDashboard = () => {
           </aside>
 
           <main className="admin-content-main">
-            {activeTab === 'users' && (
-              <UsersTable
-                users={users}
-                onToggleVerify={handleToggleVerify}
-                onToggleBlock={handleToggleBlock}
-              />
-            )}
-
-            {activeTab === 'listings' && (
-              <ListingApprovalTable
-                listings={listings}
-                onToggleApproval={handleToggleApproval}
-              />
-            )}
-
-            {activeTab === 'reports' && (
-              <ReportsTable
-                reports={reports}
-                onResolveReport={handleResolveReport}
-                onDismissReport={handleDismissReport}
-              />
-            )}
-
-            {activeTab === 'profile' && (
-              <div className="card" style={{ padding: '1.5rem' }}>
-                <h2 style={{ marginBottom: '1rem' }}>Admin Profile</h2>
-                <ProfilePhotoPicker
-                  name={user?.name || 'Admin'}
-                  currentAvatar={user?.avatar || ''}
-                  onChangeAvatar={updateAvatar}
-                />
-                <div style={{ marginTop: '1rem', fontSize: '0.9rem', color: 'var(--text-body)' }}>
-                  <div><strong>Name:</strong> {user?.name || 'System Administrator'}</div>
-                  <div><strong>Email:</strong> {user?.email || 'admin@homematch.bd'}</div>
-                </div>
+            {loading ? (
+              <div style={{ textAlign: 'center', padding: '3rem 0' }}>
+                <div className="spinner" style={{ margin: '0 auto 0.75rem' }}></div>
+                <p className="text-muted">Loading admin data...</p>
               </div>
+            ) : (
+              <>
+                {activeTab === 'users' && (
+                  <UsersTable
+                    users={users}
+                    onToggleVerify={handleToggleVerify}
+                    onToggleBlock={handleToggleBlock}
+                  />
+                )}
+
+                {activeTab === 'listings' && (
+                  <ListingApprovalTable
+                    listings={listings}
+                    onToggleApproval={handleToggleApproval}
+                    onRemoveListing={handleRemoveListing}
+                  />
+                )}
+
+                {activeTab === 'reports' && (
+                  <ReportsTable
+                    reports={reports}
+                    onUpdateReportStatus={handleUpdateReportStatus}
+                  />
+                )}
+
+                {activeTab === 'profile' && (
+                  <div className="card" style={{ padding: '1.5rem' }}>
+                    <h2 style={{ marginBottom: '1rem' }}>Admin Profile</h2>
+                    <ProfilePhotoPicker
+                      name={user?.name || 'Admin'}
+                      currentAvatar={user?.avatar || ''}
+                      onChangeAvatar={updateAvatar}
+                    />
+                    <div style={{ marginTop: '1rem', fontSize: '0.9rem', color: 'var(--text-body)' }}>
+                      <div><strong>Name:</strong> {user?.name}</div>
+                      <div><strong>Email:</strong> {user?.email}</div>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </main>
         </div>

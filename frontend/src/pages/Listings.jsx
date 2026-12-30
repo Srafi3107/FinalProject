@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { DHAKA_AREAS, mockListings } from '../data/mockData';
+import { DHAKA_AREAS } from '../constants/areas';
 import listingService from '../services/listingService';
 import ListingCard from '../components/ListingCard';
 import './Listings.css';
@@ -15,6 +15,7 @@ const Listings = () => {
 
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const urlArea = searchParams.get('area');
@@ -27,46 +28,23 @@ const Listings = () => {
 
   const fetchListings = useCallback(async () => {
     setLoading(true);
-    const queryParams = {
-      search: searchQuery || undefined,
-      area: selectedArea || undefined,
-      maxRent: maxRent < 60000 ? maxRent : undefined,
-      tenantType: tenantType !== 'any' ? tenantType : undefined
-    };
-
-    const res = await listingService.getListings(queryParams);
-
-    if (res.fromApi) {
-      setListings(res.listings);
-    } else {
-      let filtered = [...mockListings];
-
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        filtered = filtered.filter(
-          (l) =>
-            l.title.toLowerCase().includes(q) ||
-            l.area.toLowerCase().includes(q) ||
-            (l.address && l.address.toLowerCase().includes(q))
-        );
-      }
-
-      if (selectedArea) {
-        filtered = filtered.filter((l) => l.area === selectedArea);
-      }
-
-      if (maxRent < 60000) {
-        filtered = filtered.filter((l) => l.rent <= maxRent);
-      }
-
-      if (tenantType !== 'any') {
-        filtered = filtered.filter((l) => l.tenantType.includes(tenantType));
-      }
-
-      setListings(filtered);
+    setError(null);
+    try {
+      const queryParams = {
+        search: searchQuery.trim() || undefined,
+        area: selectedArea || undefined,
+        maxRent: maxRent < 60000 ? maxRent : undefined,
+        tenantType: tenantType !== 'any' ? tenantType : undefined,
+        limit: 50
+      };
+      const res = await listingService.getListings(queryParams);
+      setListings(res.listings || []);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not load listings from server.');
+      setListings([]);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }, [searchQuery, selectedArea, maxRent, tenantType]);
 
   useEffect(() => {
@@ -94,7 +72,6 @@ const Listings = () => {
         </div>
 
         <div className="listings-two-col">
-          {/* Simple Left Filter Sidebar */}
           <aside className="simple-filter-col">
             <div className="filter-block">
               <label htmlFor="list-search">Search</label>
@@ -160,11 +137,17 @@ const Listings = () => {
             )}
           </aside>
 
-          {/* Simple Vertical List */}
           <main className="simple-list-col">
             {loading ? (
               <div style={{ padding: '2rem 0', color: 'var(--text-muted)' }}>
                 Loading houses...
+              </div>
+            ) : error ? (
+              <div className="empty-list-msg">
+                <p>{error}</p>
+                <button type="button" className="btn btn-outline btn-sm" onClick={fetchListings}>
+                  Retry
+                </button>
               </div>
             ) : listings.length > 0 ? (
               <div className="simple-list-rows">

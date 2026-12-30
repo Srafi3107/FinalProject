@@ -1,5 +1,26 @@
 const listingModel = require('../models/listingModel');
 
+const parseBool = (val) => val === true || String(val) === 'true' || val === 1 || val === '1';
+
+const normalizeImageUrls = (rawUrls) => {
+  if (!rawUrls) return [];
+  let urls = [];
+  if (typeof rawUrls === 'string') {
+    try {
+      const parsed = JSON.parse(rawUrls);
+      urls = Array.isArray(parsed) ? parsed : [rawUrls];
+    } catch (e) {
+      urls = [rawUrls];
+    }
+  } else if (Array.isArray(rawUrls)) {
+    urls = rawUrls;
+  }
+  // Filter out empty entries and oversized base64 data URIs (VARCHAR(255) limit)
+  return urls
+    .map((u) => (typeof u === 'string' ? u.trim() : ''))
+    .filter((u) => u && !u.startsWith('data:') && u.length <= 255);
+};
+
 /**
  * @route   POST /api/listings
  * @desc    Create a new property listing with photo upload support
@@ -16,17 +37,9 @@ const createListing = async (req, res, next) => {
       imageUrls = req.files.map(file => `${baseUrl}/uploads/listings/${file.filename}`);
     }
 
-    // 2. If imageUrls array provided in body (e.g. Unsplash sample URLs)
+    // 2. If imageUrls array provided in body (relative /images/... or http(s)://...)
     if (req.body.imageUrls) {
-      let urls = [];
-      try {
-        urls = typeof req.body.imageUrls === 'string' ? JSON.parse(req.body.imageUrls) : req.body.imageUrls;
-      } catch (e) {
-        urls = [req.body.imageUrls];
-      }
-      if (Array.isArray(urls)) {
-        imageUrls = [...imageUrls, ...urls];
-      }
+      imageUrls = [...imageUrls, ...normalizeImageUrls(req.body.imageUrls)];
     }
 
     // Parse tenantType if stringified in multipart form-data
@@ -51,10 +64,10 @@ const createListing = async (req, res, next) => {
       bathrooms: Number(req.body.bathrooms || 1),
       sizeSqft: Number(req.body.sizeSqft || req.body.size || 500),
       furnished: req.body.furnished || 'Unfurnished',
-      hasWifi: String(req.body.hasWifi) === 'true' || Boolean(req.body.hasWifi),
-      hasGas: String(req.body.hasGas) === 'true' || Boolean(req.body.hasGas),
-      hasLift: String(req.body.hasLift) === 'true' || Boolean(req.body.hasLift),
-      hasGenerator: String(req.body.hasGenerator) === 'true' || Boolean(req.body.hasGenerator),
+      hasWifi: parseBool(req.body.hasWifi),
+      hasGas: parseBool(req.body.hasGas),
+      hasLift: parseBool(req.body.hasLift),
+      hasGenerator: parseBool(req.body.hasGenerator),
       tenantType,
       genderAllowed: req.body.genderAllowed || 'any',
       description: req.body.description || ''
@@ -145,36 +158,35 @@ const updateListing = async (req, res, next) => {
     }
 
     let imageUrls = null;
-    if (req.files && req.files.length > 0) {
-      const baseUrl = `${req.protocol}://${req.get('host')}`;
-      imageUrls = req.files.map(file => `${baseUrl}/uploads/listings/${file.filename}`);
-    } else if (req.body.imageUrls) {
-      try {
-        imageUrls = typeof req.body.imageUrls === 'string' ? JSON.parse(req.body.imageUrls) : req.body.imageUrls;
-      } catch (e) {
-        imageUrls = [req.body.imageUrls];
-      }
+    const uploadedUrls = (req.files && req.files.length > 0)
+      ? req.files.map(file => `${req.protocol}://${req.get('host')}/uploads/listings/${file.filename}`)
+      : [];
+    const existingUrls = req.body.imageUrls ? normalizeImageUrls(req.body.imageUrls) : null;
+
+    if (uploadedUrls.length > 0 || existingUrls !== null) {
+      const combined = [...(existingUrls || []), ...uploadedUrls];
+      if (combined.length > 0) imageUrls = combined;
     }
 
     // Build update fields object
     const updateFields = {};
-    if (req.body.title) updateFields.title = req.body.title;
-    if (req.body.area) updateFields.area = req.body.area;
-    if (req.body.address) updateFields.address = req.body.address;
-    if (req.body.rent) updateFields.rent = Number(req.body.rent);
+    if (req.body.title !== undefined) updateFields.title = req.body.title;
+    if (req.body.area !== undefined) updateFields.area = req.body.area;
+    if (req.body.address !== undefined) updateFields.address = req.body.address;
+    if (req.body.rent !== undefined) updateFields.rent = Number(req.body.rent);
     if (req.body.serviceCharge !== undefined) updateFields.service_charge = Number(req.body.serviceCharge);
     if (req.body.depositMonths !== undefined) updateFields.deposit_months = Number(req.body.depositMonths);
     if (req.body.bedrooms !== undefined) updateFields.bedrooms = Number(req.body.bedrooms);
     if (req.body.bathrooms !== undefined) updateFields.bathrooms = Number(req.body.bathrooms);
-    if (req.body.sizeSqft || req.body.size) updateFields.size_sqft = Number(req.body.sizeSqft || req.body.size);
-    if (req.body.furnished) updateFields.furnished = req.body.furnished;
-    if (req.body.hasWifi !== undefined) updateFields.has_wifi = String(req.body.hasWifi) === 'true';
-    if (req.body.hasGas !== undefined) updateFields.has_gas = String(req.body.hasGas) === 'true';
-    if (req.body.hasLift !== undefined) updateFields.has_lift = String(req.body.hasLift) === 'true';
-    if (req.body.hasGenerator !== undefined) updateFields.has_generator = String(req.body.hasGenerator) === 'true';
-    if (req.body.genderAllowed) updateFields.gender_allowed = req.body.genderAllowed;
+    if (req.body.sizeSqft !== undefined || req.body.size !== undefined) updateFields.size_sqft = Number(req.body.sizeSqft || req.body.size);
+    if (req.body.furnished !== undefined) updateFields.furnished = req.body.furnished;
+    if (req.body.hasWifi !== undefined) updateFields.has_wifi = parseBool(req.body.hasWifi);
+    if (req.body.hasGas !== undefined) updateFields.has_gas = parseBool(req.body.hasGas);
+    if (req.body.hasLift !== undefined) updateFields.has_lift = parseBool(req.body.hasLift);
+    if (req.body.hasGenerator !== undefined) updateFields.has_generator = parseBool(req.body.hasGenerator);
+    if (req.body.genderAllowed !== undefined) updateFields.gender_allowed = req.body.genderAllowed;
     if (req.body.description !== undefined) updateFields.description = req.body.description;
-    if (req.body.status) updateFields.status = req.body.status;
+    if (req.body.status !== undefined) updateFields.status = req.body.status;
 
     if (req.body.tenantType) {
       let tType = req.body.tenantType;

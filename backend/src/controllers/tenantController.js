@@ -95,10 +95,10 @@ const updateLifestyle = async (req, res, next) => {
       genderPreference
     } = req.body;
 
-    if (cleanliness !== undefined && (cleanliness < 1 || cleanliness > 10)) {
+    if (cleanliness !== undefined && (cleanliness < 1 || cleanliness > 5)) {
       return res.status(400).json({
         success: false,
-        message: 'Cleanliness rating must be between 1 and 10'
+        message: 'Cleanliness rating must be between 1 and 5'
       });
     }
 

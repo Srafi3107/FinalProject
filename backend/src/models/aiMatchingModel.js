@@ -139,24 +139,27 @@ const calculateRoommateCompatibility = (currentTenant, otherTenant) => {
  * K-Nearest Neighbors (KNN) to find top-K matching roommates across Dhaka
  */
 const findMatchingRoommates = async (userId, options = {}) => {
-  const k = Number(options.limit || 6);
+  const k = Number(options.limit || 20);
   const filterArea = options.area || null;
   const filterGender = options.gender || null;
 
-  // 1. Fetch current user tenant profile
-  const [currentUserRows] = await pool.query(
-    `SELECT tp.*, u.name, u.email, u.phone, u.avatar, u.is_verified
-     FROM tenant_profiles tp
-     JOIN users u ON tp.user_id = u.id
-     WHERE tp.user_id = ?`,
-    [userId]
-  );
+  // 1. Fetch current user tenant profile (if authenticated)
+  let currentProfile = null;
+  if (userId) {
+    const [currentUserRows] = await pool.query(
+      `SELECT tp.*, u.name, u.email, u.phone, u.avatar, u.is_verified
+       FROM tenant_profiles tp
+       JOIN users u ON tp.user_id = u.id
+       WHERE tp.user_id = ?`,
+      [userId]
+    );
+    currentProfile = currentUserRows[0] || null;
+  }
 
-  let currentProfile = currentUserRows[0];
   if (!currentProfile) {
-    // Default fallback baseline if profile is newly created
+    // Baseline reference profile when browsing anonymously or before profile exists
     currentProfile = {
-      user_id: userId,
+      user_id: userId || 0,
       smoking: 'non_smoker',
       cleanliness: 5,
       sleep_time: 'normal',
@@ -165,11 +168,12 @@ const findMatchingRoommates = async (userId, options = {}) => {
       target_budget: 15000,
       preferred_areas: '["Mirpur", "Dhanmondi"]',
       gender: 'male',
-      gender_preference: 'male'
+      gender_preference: 'any'
     };
   }
 
   // 2. Fetch other prospective roommates
+  const excludeId = userId ? Number(userId) : 0;
   const [otherCandidates] = await pool.query(
     `SELECT tp.*,
             u.id AS user_id, u.name, u.email, u.phone, u.avatar, u.is_verified,
@@ -177,45 +181,59 @@ const findMatchingRoommates = async (userId, options = {}) => {
      FROM users u
      JOIN tenant_profiles tp ON u.id = tp.user_id
      WHERE u.id != ? AND u.role = 'tenant' AND u.is_blocked = FALSE`,
-    [userId]
+    [excludeId]
   );
 
   // 3. Compute compatibility vector for each candidate
   const scoredRoommates = otherCandidates.map(candidate => {
     const { matchPercentage, breakdown } = calculateRoommateCompatibility(currentProfile, candidate);
 
-    let candidateAreas = ['Mirpur', 'Dhanmondi'];
+    let candidateAreas = [];
     try {
       candidateAreas = typeof candidate.preferred_areas === 'string'
         ? JSON.parse(candidate.preferred_areas)
-        : (candidate.preferred_areas || ['Mirpur']);
+        : (candidate.preferred_areas || []);
     } catch (e) {
-      candidateAreas = ['Mirpur'];
+      candidateAreas = [];
     }
+
+    const smoking = candidate.smoking || 'non_smoker';
+    const cleanliness = Number(candidate.cleanliness || 3);
+    const sleepTime = candidate.sleep_time || 'normal';
+    const cookingFrequency = candidate.cooking_frequency || 'occasional';
+    const guestsPolicy = candidate.guests_policy || 'weekends_only';
+    const targetBudget = Number(candidate.target_budget || 15000);
 
     return {
       id: candidate.user_id,
       name: candidate.name,
       email: candidate.email,
       phone: candidate.phone,
-      avatar: candidate.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400',
+      avatar: candidate.avatar || null,
       isVerified: Boolean(candidate.is_verified),
-      university: candidate.institution || 'Dhaka University',
-      occupation: candidate.occupation || 'Student',
-      bio: candidate.bio || 'Looking for friendly flatmates in Dhaka.',
-      age: candidate.age || 22,
+      university: candidate.institution || '',
+      institution: candidate.institution || '',
+      occupation: candidate.occupation || 'Tenant',
+      bio: candidate.bio || '',
+      age: candidate.age || null,
       gender: candidate.gender || 'male',
       matchScore: matchPercentage,
       compatibilityBreakdown: breakdown,
-      targetBudget: Number(candidate.target_budget || 15000),
+      budget: targetBudget,
+      targetBudget,
       preferredAreas: candidateAreas,
       roomType: candidate.room_type || 'bachelor',
+      smoking,
+      cleanliness,
+      sleepTime,
+      cookingFrequency,
+      guestsPolicy,
       habits: {
-        smoking: candidate.smoking || 'non_smoker',
-        cleanliness: Number(candidate.cleanliness || 5),
-        sleepTime: candidate.sleep_time || 'normal',
-        cookingFrequency: candidate.cooking_frequency || 'daily',
-        guestsPolicy: candidate.guests_policy || 'weekends_only'
+        smoking,
+        cleanliness,
+        sleepTime,
+        cookingFrequency,
+        guestsPolicy
       }
     };
   });

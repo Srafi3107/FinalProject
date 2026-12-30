@@ -23,13 +23,13 @@ const formatRequest = (row) => {
     tenantOccupation: row.tenant_occupation,
     isTenantVerified: Boolean(row.tenant_is_verified),
     type: row.type, // 'visit' or 'rent'
-    targetDate: row.target_date,
+    targetDate: row.target_date ? new Date(row.target_date).toISOString().split('T')[0] : null,
     preferredSlot: row.preferred_slot,
     numberOfVisitors: Number(row.number_of_visitors || 1),
     offerRent: row.offer_rent !== null && row.offer_rent !== undefined ? Number(row.offer_rent) : null,
     message: row.message,
     status: row.status, // 'pending', 'accepted', 'rejected'
-    createdAt: row.created_at,
+    createdAt: row.created_at ? new Date(row.created_at).toISOString().split('T')[0] : null,
     updatedAt: row.updated_at
   };
 };
@@ -202,6 +202,13 @@ const updateRequestStatus = async (requestId, status, userId, userRole = 'tenant
 
   if (!isOwner && !isSender && !isAdmin) {
     const error = new Error('Not authorized to update this request');
+    error.statusCode = 403;
+    throw error;
+  }
+
+  // Only listing owner or admin can accept a request
+  if (status === 'accepted' && !isOwner && !isAdmin) {
+    const error = new Error('Only the property owner can accept a request');
     error.statusCode = 403;
     throw error;
   }

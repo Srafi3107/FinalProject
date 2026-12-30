@@ -10,10 +10,40 @@ const sendRoommateRequest = async (senderId, receiverId, message = '') => {
     throw error;
   }
 
+  const [users] = await pool.query(`SELECT id FROM users WHERE id = ?`, [receiverId]);
+  if (users.length === 0) {
+    const error = new Error('Roommate user not found');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const [existing] = await pool.query(
+    `SELECT * FROM roommate_requests
+     WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)`,
+    [senderId, receiverId, receiverId, senderId]
+  );
+
+  if (existing.length > 0) {
+    const row = existing[0];
+    if (row.sender_id === Number(senderId)) {
+      await pool.query(
+        `UPDATE roommate_requests SET status = 'pending', message = ?, updated_at = NOW() WHERE id = ?`,
+        [message, row.id]
+      );
+      return { id: row.id, senderId, receiverId, status: 'pending', message };
+    }
+    return {
+      id: row.id,
+      senderId: row.sender_id,
+      receiverId: row.receiver_id,
+      status: row.status,
+      message: row.message
+    };
+  }
+
   const [result] = await pool.query(
     `INSERT INTO roommate_requests (sender_id, receiver_id, status, message)
-     VALUES (?, ?, 'pending', ?)
-     ON DUPLICATE KEY UPDATE status = 'pending', message = VALUES(message), updated_at = NOW()`,
+     VALUES (?, ?, 'pending', ?)`,
     [senderId, receiverId, message]
   );
 
@@ -103,8 +133,32 @@ const updateRoommateRequestStatus = async (requestId, userId, status) => {
   return { id: requestId, status };
 };
 
+/**
+ * Delete / cancel a roommate request (sender can cancel; either party can remove)
+ */
+const deleteRoommateRequest = async (requestId, userId) => {
+  const [rows] = await pool.query(
+    `SELECT * FROM roommate_requests WHERE id = ?`,
+    [requestId]
+  );
+  if (rows.length === 0) {
+    const error = new Error('Roommate request not found');
+    error.statusCode = 404;
+    throw error;
+  }
+  const req = rows[0];
+  if (req.sender_id !== userId && req.receiver_id !== userId) {
+    const error = new Error('Unauthorized to delete this request');
+    error.statusCode = 403;
+    throw error;
+  }
+  await pool.query(`DELETE FROM roommate_requests WHERE id = ?`, [requestId]);
+  return { deleted: true, id: requestId };
+};
+
 module.exports = {
   sendRoommateRequest,
   getUserRoommateRequests,
-  updateRoommateRequestStatus
+  updateRoommateRequestStatus,
+  deleteRoommateRequest
 };

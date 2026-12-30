@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { mockListings, mockReviews } from '../data/mockData';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import listingService from '../services/listingService';
 import ListingCard from '../components/ListingCard';
 import VisitModal from '../components/VisitModal';
@@ -8,41 +7,70 @@ import RentSplitCalculator from '../components/RentSplitCalculator';
 import ReviewsList from '../components/ReviewsList';
 import StarRating from '../components/StarRating';
 import { useFavorites } from '../context/FavoritesContext';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import './ListingDetails.css';
 
 const ListingDetails = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isVisitModalOpen, setIsVisitModalOpen] = useState(false);
   const [modalRequestType, setModalRequestType] = useState('visit');
   const [showCalculator, setShowCalculator] = useState(false);
 
   const [listing, setListing] = useState(null);
+  const [similarListings, setSimilarListings] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const { isFavorite, toggleFavorite } = useFavorites();
-  const { showSuccess } = useToast();
+  const { isAuthenticated } = useAuth();
+  const { showSuccess, showWarning } = useToast();
 
   useEffect(() => {
     let isMounted = true;
     const fetchListing = async () => {
       setLoading(true);
-      const res = await listingService.getListingById(id);
-      if (isMounted) {
-        setListing(res.listing);
-        setLoading(false);
+      setActiveImageIndex(0);
+      try {
+        const res = await listingService.getListingById(id);
+        if (!isMounted) return;
+        const found = res.listing;
+        setListing(found);
+
+        if (found) {
+          try {
+            const simRes = await listingService.getListings({ area: found.area, limit: 4 });
+            if (isMounted) {
+              setSimilarListings(
+                (simRes.listings || []).filter((item) => item.id !== Number(id)).slice(0, 2)
+              );
+            }
+          } catch {
+            if (isMounted) setSimilarListings([]);
+          }
+        }
+      } catch {
+        if (isMounted) setListing(null);
+      } finally {
+        if (isMounted) setLoading(false);
       }
     };
     fetchListing();
     return () => { isMounted = false; };
   }, [id]);
 
+  const handleOpenRequestModal = (type) => {
+    if (!isAuthenticated) {
+      showWarning('Please log in to send a visit or rent request.');
+      navigate('/login');
+      return;
+    }
+    setModalRequestType(type);
+    setIsVisitModalOpen(true);
+  };
+
   const isSaved = listing ? isFavorite(listing.id) : false;
-  const listingReviews = mockReviews.filter((r) => r.listingId === Number(id));
-  const similarListings = mockListings
-    .filter((item) => item.id !== Number(id) && (item.area === listing?.area || item.bedrooms === listing?.bedrooms))
-    .slice(0, 2);
 
   if (loading) {
     return (
@@ -168,7 +196,7 @@ const ListingDetails = () => {
 
             <section className="details-section card">
               <h2 className="section-heading">Description</h2>
-              <p className="details-desc-text">{description}</p>
+              <p className="details-desc-text">{description || 'No additional description provided.'}</p>
             </section>
 
             <section className="details-section card">
@@ -216,7 +244,7 @@ const ListingDetails = () => {
                 </div>
                 <div className="rule-item">
                   <span className="rule-label">Service Charge</span>
-                  <span className="rule-value">৳ {serviceCharge.toLocaleString()} / month</span>
+                  <span className="rule-value">৳ {Number(serviceCharge || 0).toLocaleString()} / month</span>
                 </div>
               </div>
             </section>
@@ -244,19 +272,16 @@ const ListingDetails = () => {
               />
             )}
 
-            <ReviewsList
-              listingId={listing.id}
-              initialReviews={listingReviews}
-            />
+            <ReviewsList listingId={listing.id} />
           </main>
 
           <aside className="details-sidebar-column">
             <div className="pricing-action-card card">
               <div className="sidebar-rent-row">
                 <div className="sidebar-rent">
-                  ৳ {rent.toLocaleString()} <span className="period">/ month</span>
+                  ৳ {Number(rent).toLocaleString()} <span className="period">/ month</span>
                 </div>
-                {rating && (
+                {rating !== null && reviewsCount > 0 && (
                   <div className="sidebar-rating">
                     <StarRating rating={rating} size="sm" />
                     <span className="reviews-sub">({reviewsCount} reviews)</span>
@@ -267,15 +292,15 @@ const ListingDetails = () => {
               <div className="sidebar-meta-list">
                 <div className="meta-line">
                   <span>Monthly Rent</span>
-                  <strong>৳ {rent.toLocaleString()}</strong>
+                  <strong>৳ {Number(rent).toLocaleString()}</strong>
                 </div>
                 <div className="meta-line">
                   <span>Service Charge</span>
-                  <strong>৳ {serviceCharge.toLocaleString()}</strong>
+                  <strong>৳ {Number(serviceCharge || 0).toLocaleString()}</strong>
                 </div>
                 <div className="meta-line">
                   <span>Advance Deposit</span>
-                  <strong>৳ {(rent * depositMonths).toLocaleString()}</strong>
+                  <strong>৳ {(Number(rent) * Number(depositMonths || 1)).toLocaleString()}</strong>
                 </div>
               </div>
 
@@ -283,10 +308,7 @@ const ListingDetails = () => {
                 <button
                   type="button"
                   className="btn btn-primary full-width"
-                  onClick={() => {
-                    setModalRequestType('visit');
-                    setIsVisitModalOpen(true);
-                  }}
+                  onClick={() => handleOpenRequestModal('visit')}
                 >
                   Schedule Visit
                 </button>
@@ -294,10 +316,7 @@ const ListingDetails = () => {
                 <button
                   type="button"
                   className="btn btn-secondary full-width"
-                  onClick={() => {
-                    setModalRequestType('rent');
-                    setIsVisitModalOpen(true);
-                  }}
+                  onClick={() => handleOpenRequestModal('rent')}
                 >
                   Send Rent Request
                 </button>
@@ -313,18 +332,20 @@ const ListingDetails = () => {
 
               <div className="owner-profile-box">
                 <div className="owner-info">
-                  <span className="owner-name">{owner?.name}</span>
+                  <span className="owner-name">{owner?.name || 'Owner'}</span>
                   <span className="owner-role">
                     Property Owner {owner?.isVerified ? '· Verified' : ''}
                   </span>
                 </div>
               </div>
-              <div className="owner-contact-row">
-                <span>Phone:</span>
-                <a href={`tel:${owner?.phone}`} className="owner-phone-link">
-                  {owner?.phone}
-                </a>
-              </div>
+              {owner?.phone && (
+                <div className="owner-contact-row">
+                  <span>Phone:</span>
+                  <a href={`tel:${owner.phone}`} className="owner-phone-link">
+                    {owner.phone}
+                  </a>
+                </div>
+              )}
             </div>
           </aside>
         </div>

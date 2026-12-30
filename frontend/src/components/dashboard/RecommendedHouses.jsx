@@ -1,115 +1,100 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { mockListings } from '../../data/mockData';
+import { roommateService } from '../../services/roommateService';
 
-const RecommendedHouses = ({ tenantPreferences }) => {
-  // Mock AI Content-Based Filtering calculation
-  const targetBudget = tenantPreferences?.targetBudget || 15000;
-  const preferredAreas = tenantPreferences?.preferredAreas || ['Mirpur', 'Dhanmondi'];
+const RecommendedHouses = () => {
+  const [houses, setHouses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Select top 3 relevant listings
-  const recommendedListings = mockListings
-    .map((listing) => {
-      let score = 70;
-      const reasons = [];
-
-      // Budget scoring
-      if (listing.rent <= targetBudget + 7000) {
-        score += 12;
-        reasons.push(`Within budget range (৳ ${listing.rent.toLocaleString()}/mo)`);
+  useEffect(() => {
+    let active = true;
+    const loadRecommendations = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await roommateService.getHouseRecommendations(4);
+        if (active) setHouses(res.recommendations || []);
+      } catch (err) {
+        if (active) setError(err.response?.data?.message || 'Could not load recommendations.');
+      } finally {
+        if (active) setLoading(false);
       }
-
-      // Area scoring
-      if (preferredAreas.includes(listing.area)) {
-        score += 15;
-        reasons.push(`Matches preferred Dhaka area (${listing.area})`);
-      }
-
-      // Bachelor / Student allowed
-      if (listing.tenantType.includes('bachelor') || listing.tenantType.includes('student')) {
-        score += 5;
-        reasons.push('Bachelor & student friendly building');
-      }
-
-      // Facilities
-      if (listing.hasWifi && tenantPreferences?.wifiRequired) {
-        reasons.push('High-speed WiFi included');
-      }
-      if (listing.hasLift && tenantPreferences?.liftRequired) {
-        reasons.push('Elevator access');
-      }
-
-      const finalScore = Math.min(score, 98);
-      return {
-        ...listing,
-        aiScore: finalScore,
-        aiReasons: reasons.slice(0, 3)
-      };
-    })
-    .sort((a, b) => b.aiScore - a.aiScore)
-    .slice(0, 3);
+    };
+    loadRecommendations();
+    return () => { active = false; };
+  }, []);
 
   return (
     <div className="card dashboard-card">
       <div className="card-header-row">
         <div>
-          <h2 className="card-title">AI House Recommendations</h2>
+          <h2 className="card-title">Recommended Houses</h2>
           <p className="card-desc">
-            Personalized content-based filtering ranked according to your housing budget, preferred Dhaka areas, and essential amenities.
+            Ranked using your budget, preferred areas, and required amenities.
           </p>
         </div>
-        <span className="badge badge-primary">&#9889; Content-Based Filtering</span>
+        <span className="badge badge-primary">Content-Based Filtering</span>
       </div>
 
-      <div className="recommended-listings-grid">
-        {recommendedListings.map((house) => (
-          <div key={house.id} className="recommended-house-card">
-            <div className="rec-img-wrapper">
-              <img src={house.images[0]} alt={house.title} className="rec-img" />
-              <div className="rec-score-pill">
-                &#9889; {house.aiScore}% Match
+      {loading ? (
+        <p className="text-muted" style={{ padding: '1rem 0' }}>Loading recommendations...</p>
+      ) : error ? (
+        <p style={{ color: '#b91c1c', padding: '1rem 0' }}>{error}</p>
+      ) : houses.length === 0 ? (
+        <p className="text-muted" style={{ padding: '1rem 0' }}>No available houses found yet.</p>
+      ) : (
+        <div className="recommended-listings-grid">
+          {houses.map((house) => (
+            <div key={house.id} className="recommended-house-card">
+              <div className="rec-img-wrapper">
+                {house.images?.[0] && (
+                  <img src={house.images[0]} alt={house.title} className="rec-img" />
+                )}
+                <div className="rec-score-pill">
+                  {house.aiScore ?? house.recommendationScore}% Match
+                </div>
+              </div>
+
+              <div className="rec-body">
+                <div className="rec-top-meta">
+                  <span className="badge-area-sm">{house.area}</span>
+                  <span className="rec-price">৳ {Number(house.rent).toLocaleString()} <small>/mo</small></span>
+                </div>
+
+                <h4 className="rec-title">
+                  <Link to={`/listings/${house.id}`}>{house.title}</Link>
+                </h4>
+
+                <div className="rec-specs">
+                  <span>{house.bedrooms} Bed</span>
+                  <span>&bull;</span>
+                  <span>{house.bathrooms} Bath</span>
+                  <span>&bull;</span>
+                  <span>{house.size} sqft</span>
+                </div>
+
+                {Array.isArray(house.aiReasons) && house.aiReasons.length > 0 && (
+                  <div className="rec-reasons-box">
+                    <span className="reasons-heading">Match Factors:</span>
+                    <ul className="reasons-list">
+                      {house.aiReasons.map((reason, idx) => (
+                        <li key={idx} className="reason-item">{reason}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div className="rec-action-row">
+                  <Link to={`/listings/${house.id}`} className="btn btn-outline btn-sm full-width">
+                    View Full Details
+                  </Link>
+                </div>
               </div>
             </div>
-
-            <div className="rec-body">
-              <div className="rec-top-meta">
-                <span className="badge-area-sm">📍 {house.area}</span>
-                <span className="rec-price">৳ {house.rent.toLocaleString()} <small>/mo</small></span>
-              </div>
-
-              <h4 className="rec-title">
-                <Link to={`/listings/${house.id}`}>{house.title}</Link>
-              </h4>
-
-              <div className="rec-specs">
-                <span>🛏️ {house.bedrooms} Bed</span>
-                <span>&bull;</span>
-                <span>🚿 {house.bathrooms} Bath</span>
-                <span>&bull;</span>
-                <span>📐 {house.size} sqft</span>
-              </div>
-
-              {/* AI Reasons */}
-              <div className="rec-reasons-box">
-                <span className="reasons-heading">AI Match Factors:</span>
-                <ul className="reasons-list">
-                  {house.aiReasons.map((reason, idx) => (
-                    <li key={idx} className="reason-item">
-                      ✓ {reason}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rec-action-row">
-                <Link to={`/listings/${house.id}`} className="btn btn-outline btn-sm full-width">
-                  View Full Details &rarr;
-                </Link>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

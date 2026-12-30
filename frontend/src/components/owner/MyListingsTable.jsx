@@ -99,11 +99,17 @@ const MyListingsTable = ({
                   {/* Property Image & Title */}
                   <td className="cell-property">
                     <div className="property-cell-wrapper">
-                      <img
-                        src={listing.images[0] || 'https://via.placeholder.com/150'}
-                        alt={listing.title}
-                        className="table-thumb-img"
-                      />
+                      {listing.images?.[0] ? (
+                        <img
+                          src={listing.images[0]}
+                          alt={listing.title}
+                          className="table-thumb-img"
+                        />
+                      ) : (
+                        <div className="table-thumb-img" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f1f5f9', fontSize: '0.7rem', color: '#64748b' }}>
+                          {listing.area}
+                        </div>
+                      )}
                       <div className="property-cell-info">
                         <Link
                           to={`/listings/${listing.id}`}

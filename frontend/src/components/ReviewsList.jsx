@@ -1,49 +1,83 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import StarRating from './StarRating';
+import { reviewService } from '../services/reviewService';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import './ReviewsList.css';
 
-const ReviewsList = ({ listingId, initialReviews = [] }) => {
-  const [reviews, setReviews] = useState(initialReviews);
+const ReviewsList = ({ listingId }) => {
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const { showSuccess, showWarning, showError } = useToast();
+
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newRating, setNewRating] = useState(5);
   const [newComment, setNewComment] = useState('');
   const [newPros, setNewPros] = useState('');
   const [newCons, setNewCons] = useState('');
-  const [reviewerName, setReviewerName] = useState('Tanvir Ahmed');
-  const [reviewerRole, setReviewerRole] = useState('Student Tenant');
+  const [submitting, setSubmitting] = useState(false);
 
-  const { showSuccess, showWarning } = useToast();
+  useEffect(() => {
+    let active = true;
+    const loadReviews = async () => {
+      setLoading(true);
+      try {
+        const res = await reviewService.getReviews(listingId);
+        if (active) setReviews(res.reviews || []);
+      } catch {
+        if (active) setReviews([]);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    loadReviews();
+    return () => { active = false; };
+  }, [listingId]);
 
-  const handleAddReview = (e) => {
+  const handleToggleForm = () => {
+    if (!isAuthenticated) {
+      showWarning('Please log in to write a review.');
+      navigate('/login');
+      return;
+    }
+    setShowAddForm((prev) => !prev);
+  };
+
+  const handleAddReview = async (e) => {
     e.preventDefault();
     if (!newComment.trim()) {
-      showWarning('Please enter your review feedback');
+      showWarning('Please enter your review feedback.');
       return;
     }
 
-    const reviewObj = {
-      id: Date.now(),
-      listingId,
-      userName: reviewerName,
-      userRole: reviewerRole,
-      userAvatar: '👤',
-      rating: newRating,
-      date: 'Just now',
-      comment: newComment.trim(),
-      pros: newPros.trim(),
-      cons: newCons.trim()
-    };
-
-    setReviews([reviewObj, ...reviews]);
-    setShowAddForm(false);
-    setNewComment('');
-    setNewPros('');
-    setNewCons('');
-    showSuccess('Review submitted! Thank you for helping Dhaka tenants.');
+    setSubmitting(true);
+    try {
+      const res = await reviewService.addReview({
+        listingId,
+        rating: newRating,
+        comment: newComment.trim(),
+        pros: newPros.trim(),
+        cons: newCons.trim()
+      });
+      if (res.success && res.review) {
+        setReviews((prev) => [res.review, ...prev]);
+        setShowAddForm(false);
+        setNewComment('');
+        setNewPros('');
+        setNewCons('');
+        setNewRating(5);
+        showSuccess('Review submitted!');
+      }
+    } catch (err) {
+      showError(err.response?.data?.message || 'Could not submit review.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  // Calculate average rating
   const avgRating =
     reviews.length > 0
       ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1)
@@ -51,30 +85,30 @@ const ReviewsList = ({ listingId, initialReviews = [] }) => {
 
   return (
     <div className="reviews-section card">
-      {/* Section Header */}
       <div className="reviews-header-row">
         <div>
           <h2 className="section-heading">Tenant Ratings &amp; Reviews</h2>
           <div className="reviews-meta-tag">
             <StarRating rating={Number(avgRating)} size="md" />
             <span className="avg-num">{avgRating} out of 5</span>
-            <span className="total-reviews">({reviews.length} {reviews.length === 1 ? 'review' : 'reviews'})</span>
+            <span className="total-reviews">
+              ({reviews.length} {reviews.length === 1 ? 'review' : 'reviews'})
+            </span>
           </div>
         </div>
 
         <button
           type="button"
           className="btn btn-outline btn-sm write-review-toggle-btn"
-          onClick={() => setShowAddForm(!showAddForm)}
+          onClick={handleToggleForm}
         >
-          {showAddForm ? '✕ Cancel' : '✍️ Write a Review'}
+          {showAddForm ? 'Cancel' : 'Write a Review'}
         </button>
       </div>
 
-      {/* Add Review Form */}
       {showAddForm && (
         <form onSubmit={handleAddReview} className="add-review-form">
-          <h3 className="form-subheading">Share Your Experience with this Flat &amp; Owner</h3>
+          <h3 className="form-subheading">Share Your Experience</h3>
 
           <div className="form-rating-selector">
             <label className="input-label">Your Rating:</label>
@@ -88,80 +122,60 @@ const ReviewsList = ({ listingId, initialReviews = [] }) => {
           </div>
 
           <div className="review-inputs-grid">
-            <div className="form-group">
-              <label className="input-label">Your Name:</label>
-              <input
-                type="text"
-                value={reviewerName}
-                onChange={(e) => setReviewerName(e.target.value)}
-                required
-                className="review-input"
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="input-label">Tenant Role / Occupation:</label>
-              <input
-                type="text"
-                value={reviewerRole}
-                onChange={(e) => setReviewerRole(e.target.value)}
-                placeholder="e.g. Student at AIUB / Job Holder"
-                required
-                className="review-input"
-              />
-            </div>
-
             <div className="form-group full-width">
-              <label className="input-label">Detailed Review / Feedback:</label>
+              <label className="input-label">Review:</label>
               <textarea
                 rows="3"
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
-                placeholder="Describe water availability, gas pressure, landlord cooperation, lift, and neighborhood safety..."
+                placeholder="Describe water availability, gas supply, landlord cooperation, and neighborhood safety..."
                 required
                 className="review-input review-textarea"
               />
             </div>
 
             <div className="form-group">
-              <label className="input-label">Pros (Good points):</label>
+              <label className="input-label">Pros (Optional):</label>
               <input
                 type="text"
                 value={newPros}
                 onChange={(e) => setNewPros(e.target.value)}
-                placeholder="e.g. High water pressure, 2 min to bus stand"
+                placeholder="e.g. Near metro, good gas pressure"
                 className="review-input"
               />
             </div>
 
             <div className="form-group">
-              <label className="input-label">Cons (Issues or cautions):</label>
+              <label className="input-label">Cons (Optional):</label>
               <input
                 type="text"
                 value={newCons}
                 onChange={(e) => setNewCons(e.target.value)}
-                placeholder="e.g. Strict gate timing at night"
+                placeholder="e.g. Gate closes early"
                 className="review-input"
               />
             </div>
           </div>
 
           <div className="form-actions-right">
-            <button type="submit" className="btn btn-primary">
-              Post Review
+            <button type="submit" className="btn btn-primary" disabled={submitting}>
+              {submitting ? 'Posting...' : 'Post Review'}
             </button>
           </div>
         </form>
       )}
 
-      {/* Reviews List Feed */}
       <div className="reviews-feed">
-        {reviews.length > 0 ? (
+        {loading ? (
+          <p className="text-muted">Loading reviews...</p>
+        ) : reviews.length > 0 ? (
           reviews.map((r) => (
             <div key={r.id} className="review-card-item">
               <div className="review-top-row">
                 <div className="reviewer-info">
-                  <span className="reviewer-avatar">{r.userAvatar || '👤'}</span>
+                  <span className="reviewer-avatar">
+                    {r.userName ? r.userName.charAt(0).toUpperCase() : 'U'}
+                  </span>
                   <div>
                     <h4 className="reviewer-name">{r.userName}</h4>
                     <span className="reviewer-role">{r.userRole} &bull; {r.date}</span>
@@ -176,12 +190,12 @@ const ReviewsList = ({ listingId, initialReviews = [] }) => {
                 <div className="review-pros-cons">
                   {r.pros && (
                     <div className="pro-pill">
-                      <span className="pro-icon">👍 Pros:</span> {r.pros}
+                      <span className="pro-icon">Pros:</span> {r.pros}
                     </div>
                   )}
                   {r.cons && (
                     <div className="con-pill">
-                      <span className="con-icon">⚠️ Cons:</span> {r.cons}
+                      <span className="con-icon">Cons:</span> {r.cons}
                     </div>
                   )}
                 </div>
@@ -190,8 +204,7 @@ const ReviewsList = ({ listingId, initialReviews = [] }) => {
           ))
         ) : (
           <div className="no-reviews-box">
-            <span className="no-reviews-icon">💬</span>
-            <p>No tenant reviews yet for this listing. Be the first to leave feedback!</p>
+            <p>No tenant reviews yet for this listing.</p>
           </div>
         )}
       </div>

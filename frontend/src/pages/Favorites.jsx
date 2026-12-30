@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { mockListings } from '../data/mockData';
 import { useFavorites } from '../context/FavoritesContext';
+import { useAuth } from '../context/AuthContext';
 import { favoriteService } from '../services/favoriteService';
 import ListingCard from '../components/ListingCard';
 import './Favorites.css';
 
 const Favorites = () => {
   const { favoriteIds, clearAllFavorites } = useFavorites();
+  const { isAuthenticated, user } = useAuth();
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterArea, setFilterArea] = useState('all');
@@ -15,20 +16,21 @@ const Favorites = () => {
   useEffect(() => {
     let isMounted = true;
     const loadSaved = async () => {
+      if (!isAuthenticated) {
+        if (isMounted) {
+          setListings([]);
+          setLoading(false);
+        }
+        return;
+      }
       setLoading(true);
       try {
         const { favorites } = await favoriteService.getFavorites();
         if (isMounted) {
-          if (favorites && favorites.length > 0) {
-            setListings(favorites);
-          } else {
-            setListings(mockListings.filter((item) => favoriteIds.includes(Number(item.id))));
-          }
+          setListings(favorites || []);
         }
-      } catch (err) {
-        if (isMounted) {
-          setListings(mockListings.filter((item) => favoriteIds.includes(Number(item.id))));
-        }
+      } catch {
+        if (isMounted) setListings([]);
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -36,7 +38,7 @@ const Favorites = () => {
 
     loadSaved();
     return () => { isMounted = false; };
-  }, [favoriteIds.length]);
+  }, [isAuthenticated, user?.id, favoriteIds.length]);
 
   const savedListings = listings.filter((item) => favoriteIds.includes(Number(item.id)));
   const displayedListings = savedListings.filter((item) => {
@@ -53,7 +55,18 @@ const Favorites = () => {
           <p className="text-muted">Properties you saved for comparison.</p>
         </div>
 
-        {loading ? (
+        {!isAuthenticated ? (
+          <div className="card text-center" style={{ padding: '2.5rem 1.5rem' }}>
+            <h2>Log in to view saved properties</h2>
+            <p className="text-muted" style={{ margin: '0.5rem 0 1.25rem' }}>
+              Your saved houses are linked to your account.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem' }}>
+              <Link to="/login" className="btn btn-primary">Login</Link>
+              <Link to="/listings" className="btn btn-outline">Browse Houses</Link>
+            </div>
+          </div>
+        ) : loading ? (
           <div style={{ textAlign: 'center', padding: '3rem 0' }}>
             <div className="spinner" style={{ margin: '0 auto 0.75rem' }}></div>
             <p className="text-muted">Loading saved houses...</p>

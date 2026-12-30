@@ -99,11 +99,21 @@ const Login = () => {
     setStatusMessage(null);
   };
 
-  const handleQuickDemo = (role) => {
-    demoLogin(role);
-    if (role === 'admin') navigate('/admin');
-    else if (role === 'owner') navigate('/owner-dashboard');
-    else navigate('/dashboard');
+  const handleQuickDemo = async (role) => {
+    setStatusMessage(null);
+    setIsSubmitting(true);
+    const result = await demoLogin(role);
+    setIsSubmitting(false);
+    if (result?.success) {
+      if (role === 'admin') navigate('/admin');
+      else if (role === 'owner') navigate('/owner-dashboard');
+      else navigate('/dashboard');
+    } else {
+      setStatusMessage({
+        type: 'error',
+        text: result?.message || 'Could not sign in to test account.'
+      });
+    }
   };
 
   return (

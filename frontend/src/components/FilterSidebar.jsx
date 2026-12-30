@@ -1,5 +1,5 @@
 import React from 'react';
-import { DHAKA_AREAS } from '../data/mockData';
+import { DHAKA_AREAS } from '../constants/areas';
 import './FilterSidebar.css';
 
 const FilterSidebar = ({

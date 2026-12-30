@@ -101,8 +101,8 @@ const UsersTable = ({ users, onToggleVerify, onToggleBlock }) => {
 
                 {/* Role */}
                 <td>
-                  <span className={`badge ${user.role === 'tenant' ? 'badge-primary' : 'badge-secondary'}`}>
-                    {user.role === 'tenant' ? 'Tenant' : 'Property Owner'}
+                  <span className={`badge ${user.role === 'tenant' ? 'badge-primary' : user.role === 'admin' ? 'badge-success' : 'badge-secondary'}`}>
+                    {user.role === 'tenant' ? 'Tenant' : user.role === 'admin' ? 'Admin' : 'Property Owner'}
                   </span>
                 </td>
 
@@ -146,14 +146,16 @@ const UsersTable = ({ users, onToggleVerify, onToggleBlock }) => {
                       {user.isVerified ? 'Revoke Badge' : '✓ Verify User'}
                     </button>
 
-                    <button
-                      type="button"
-                      className="btn-text-danger"
-                      onClick={() => onToggleBlock(user.id)}
-                      title={user.status === 'blocked' ? 'Unblock user' : 'Block user'}
-                    >
-                      {user.status === 'blocked' ? 'Unblock' : 'Block'}
-                    </button>
+                    {user.role !== 'admin' && (
+                      <button
+                        type="button"
+                        className="btn-text-danger"
+                        onClick={() => onToggleBlock(user.id)}
+                        title={user.status === 'blocked' ? 'Unblock user' : 'Block user'}
+                      >
+                        {user.status === 'blocked' ? 'Unblock' : 'Block'}
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>

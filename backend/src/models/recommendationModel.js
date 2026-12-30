@@ -50,32 +50,47 @@ const getRecommendedListings = async (userId, limit = 4) => {
   const scored = rows.map(listing => {
     let score = 0;
 
+    const reasons = [];
+
     // A. Area match (40% weight)
     if (preferredAreas.includes(listing.area)) {
       score += 40;
+      reasons.push(`Matches preferred area (${listing.area})`);
     } else {
       score += 10;
     }
 
     // B. Budget proximity (35% weight)
     const diff = Math.abs(listing.rent - targetBudget);
-    const budgetScore = Math.max(0, 35 * (1 - diff / targetBudget));
+    const budgetScore = Math.max(0, 35 * (1 - diff / Math.max(1, targetBudget)));
     score += budgetScore;
+    if (listing.rent <= targetBudget + 5000) {
+      reasons.push(`Close to target budget (৳ ${Number(listing.rent).toLocaleString()}/mo)`);
+    }
 
     // C. Amenity matching (25% weight)
     let amenityPoints = 0;
     let totalChecks = 0;
     if (wifiRequired) {
       totalChecks++;
-      if (listing.has_wifi) amenityPoints += 10;
+      if (listing.has_wifi) {
+        amenityPoints += 10;
+        reasons.push('WiFi available');
+      }
     }
     if (gasRequired) {
       totalChecks++;
-      if (listing.has_gas) amenityPoints += 10;
+      if (listing.has_gas) {
+        amenityPoints += 10;
+        reasons.push('Gas supply available');
+      }
     }
     if (liftRequired) {
       totalChecks++;
-      if (listing.has_lift) amenityPoints += 5;
+      if (listing.has_lift) {
+        amenityPoints += 5;
+        reasons.push('Lift available');
+      }
     }
     if (totalChecks === 0) {
       score += 25; // No specific requirements
@@ -86,7 +101,9 @@ const getRecommendedListings = async (userId, limit = 4) => {
     const formatted = formatListing(listing);
     return {
       ...formatted,
-      recommendationScore: Math.min(99, Math.round(score))
+      recommendationScore: Math.min(99, Math.round(score)),
+      aiScore: Math.min(99, Math.round(score)),
+      aiReasons: reasons.slice(0, 3)
     };
   });
 

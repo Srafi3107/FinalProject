@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { DHAKA_AREAS } from '../../data/mockData';
+import { DHAKA_AREAS } from '../../constants/areas';
 import Button from '../common/Button';
 
 const HousingPreferencesForm = ({ initialPreferences, onSave }) => {
@@ -72,7 +72,7 @@ const HousingPreferencesForm = ({ initialPreferences, onSave }) => {
 
       {savedSuccess && (
         <div className="alert-success" style={{ padding: '0.75rem 1rem', borderRadius: '8px', marginBottom: '1.25rem', backgroundColor: '#e8f5e9', color: '#2e7d32', border: '1px solid #c8e6c9' }}>
-          ✓ Housing preferences saved successfully to MySQL database! AI recommendations updated.
+          Housing preferences saved!
         </div>
       )}
 

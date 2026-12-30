@@ -36,6 +36,8 @@ const formatListing = (row, images = []) => {
     isApproved: Boolean(row.is_approved),
     predictedRent: row.predicted_rent ? Number(row.predicted_rent) : null,
     isOverpriced: Boolean(row.is_overpriced),
+    rating: row.avg_rating !== undefined && row.avg_rating !== null ? Number(Number(row.avg_rating).toFixed(1)) : null,
+    reviewsCount: row.reviews_count !== undefined ? Number(row.reviews_count) : 0,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     images: images.length > 0 ? images.map(img => img.image_url) : (row.cover_image ? [row.cover_image] : []),
@@ -123,7 +125,9 @@ const getListingById = async (id) => {
             u.name AS owner_name,
             u.email AS owner_email,
             u.phone AS owner_phone,
-            u.is_verified AS owner_is_verified
+            u.is_verified AS owner_is_verified,
+            (SELECT AVG(rating) FROM reviews WHERE listing_id = l.id) AS avg_rating,
+            (SELECT COUNT(*) FROM reviews WHERE listing_id = l.id) AS reviews_count
      FROM listings l
      LEFT JOIN users u ON l.owner_id = u.id
      WHERE l.id = ?`,
@@ -352,7 +356,9 @@ const searchListings = async (filters = {}) => {
            u.email AS owner_email,
            u.phone AS owner_phone,
            u.is_verified AS owner_is_verified,
-           (SELECT image_url FROM listing_images WHERE listing_id = l.id ORDER BY is_cover DESC, id ASC LIMIT 1) AS cover_image
+           (SELECT image_url FROM listing_images WHERE listing_id = l.id ORDER BY is_cover DESC, id ASC LIMIT 1) AS cover_image,
+           (SELECT AVG(rating) FROM reviews WHERE listing_id = l.id) AS avg_rating,
+           (SELECT COUNT(*) FROM reviews WHERE listing_id = l.id) AS reviews_count
     FROM listings l
     LEFT JOIN users u ON l.owner_id = u.id
     ${whereClause}
@@ -379,6 +385,7 @@ const searchListings = async (filters = {}) => {
 };
 
 module.exports = {
+  formatListing,
   createListing,
   getListingById,
   getListingsByOwner,

@@ -1,7 +1,8 @@
-// Allowed Dhaka Areas per project guidelines
+// Allowed areas across Dhaka & supported cities
 const DHAKA_AREAS = [
   'Mirpur', 'Dhanmondi', 'Uttara', 'Mohammadpur', 'Banani',
-  'Gulshan', 'Bashundhara', 'Badda', 'Rampura', 'Motijheel'
+  'Gulshan', 'Bashundhara', 'Badda', 'Rampura', 'Motijheel',
+  'Chattogram', 'Gazipur'
 ];
 
 /**

@@ -55,7 +55,7 @@ const LifestyleHabitsForm = ({ initialHabits, onSave }) => {
 
       {savedSuccess && (
         <div className="alert-success" style={{ padding: '0.75rem 1rem', borderRadius: '8px', marginBottom: '1.25rem', backgroundColor: '#e8f5e9', color: '#2e7d32', border: '1px solid #c8e6c9' }}>
-          ✓ Lifestyle habits updated in database! Compatible roommate recommendations recalculated.
+          Lifestyle habits saved!
         </div>
       )}
 

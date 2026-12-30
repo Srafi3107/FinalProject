@@ -43,7 +43,9 @@ const ReportsTable = ({ reports, onUpdateReportStatus }) => {
       </div>
 
       <div className="reports-stack">
-        {filteredReports.map((report) => (
+        {filteredReports.length === 0 ? (
+          <p className="text-muted" style={{ padding: '1rem 0' }}>No reports found.</p>
+        ) : filteredReports.map((report) => (
           <div key={report.id} className={`report-item-card status-${report.status}`}>
             <div className="report-header-line">
               <div className="report-type-box">

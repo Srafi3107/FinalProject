@@ -3,28 +3,30 @@ const { getRecommendedListings } = require('../models/recommendationModel');
 const {
   sendRoommateRequest: sendRequestModel,
   getUserRoommateRequests,
-  updateRoommateRequestStatus: updateStatusModel
+  updateRoommateRequestStatus: updateStatusModel,
+  deleteRoommateRequest: deleteRequestModel
 } = require('../models/roommateModel');
 
 /**
  * @route   GET /api/roommates/matches
- * @desc    Find top compatible roommates using Weighted Cosine Similarity & KNN
- * @access  Private (Authenticated users)
+ * @desc    Find top compatible roommates (personalized when logged in; public list when logged out)
+ * @access  Public (optional auth)
  */
 const getRoommateMatches = async (req, res, next) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user ? req.user.id : null;
     const { area, gender, limit } = req.query;
 
     const matches = await findMatchingRoommates(userId, {
       area,
       gender,
-      limit: limit || 10
+      limit: limit || 20
     });
 
     res.json({
       success: true,
       count: matches.length,
+      personalized: Boolean(userId),
       matches
     });
   } catch (error) {
@@ -127,10 +129,32 @@ const updateRoommateStatus = async (req, res, next) => {
   }
 };
 
+/**
+ * @route   DELETE /api/roommates/requests/:id
+ * @desc    Cancel / remove a roommate request
+ * @access  Private
+ */
+const cancelRoommateRequest = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+    const requestId = Number(req.params.id);
+    const result = await deleteRequestModel(requestId, userId);
+
+    res.json({
+      success: true,
+      message: 'Roommate request removed',
+      result
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getRoommateMatches,
   getHouseRecommendations,
   connectRoommate,
   getMyRoommateRequests,
-  updateRoommateStatus
+  updateRoommateStatus,
+  cancelRoommateRequest
 };

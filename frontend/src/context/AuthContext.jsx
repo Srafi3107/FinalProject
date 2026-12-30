@@ -4,6 +4,22 @@ import { useToast } from './ToastContext';
 
 export const AuthContext = createContext(null);
 
+const LEGACY_CACHE_KEYS = [
+  'homematch_requests_cache',
+  'homematch_tenant_profile_cache',
+  'homematch_favorite_listing_ids',
+  'homematch_user_reviews',
+  'homematch_roommate_requests'
+];
+
+const clearLegacyCaches = () => {
+  try {
+    LEGACY_CACHE_KEYS.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // ignore storage errors
+  }
+};
+
 const getSavedAvatarForUser = (userObj) => {
   if (!userObj) return '';
   try {
@@ -25,20 +41,19 @@ export const AuthProvider = ({ children }) => {
     try {
       const storedUser = localStorage.getItem('homematch_user');
       return storedUser ? attachSavedAvatar(JSON.parse(storedUser)) : null;
-    } catch (e) {
+    } catch {
       return null;
     }
   });
 
-  const [token, setToken] = useState(() => {
-    return localStorage.getItem('homematch_token') || null;
-  });
-
+  const [token, setToken] = useState(() => localStorage.getItem('homematch_token') || null);
   const [loading, setLoading] = useState(true);
   const { showSuccess, showError, showInfo } = useToast();
 
-  // On mount, if token exists, verify session with GET /auth/me
+  // Clear obsolete mock localStorage caches and verify session on mount
   useEffect(() => {
+    clearLegacyCaches();
+
     const checkAuthStatus = async () => {
       const savedToken = localStorage.getItem('homematch_token');
       if (savedToken) {
@@ -47,12 +62,13 @@ export const AuthProvider = ({ children }) => {
           if (res.data?.success && res.data?.user) {
             const withAvatar = attachSavedAvatar(res.data.user);
             setUser(withAvatar);
+            setToken(savedToken);
             localStorage.setItem('homematch_user', JSON.stringify(withAvatar));
+          } else {
+            throw new Error('Invalid session');
           }
         } catch (error) {
-          // If backend offline or token expired
-          console.warn('[AuthContext] Session verification note:', error.response?.data?.message || error.message);
-          if (error.response?.status === 401) {
+          if (error.response?.status === 401 || error.response?.status === 403 || savedToken === 'mock_demo_jwt_token_for_viva') {
             localStorage.removeItem('homematch_token');
             localStorage.removeItem('homematch_user');
             setUser(null);
@@ -66,45 +82,39 @@ export const AuthProvider = ({ children }) => {
     checkAuthStatus();
   }, []);
 
-  /**
-   * Register API call
-   */
+  const persistSession = (newToken, newUser) => {
+    clearLegacyCaches();
+    const withAvatar = attachSavedAvatar(newUser);
+    setToken(newToken);
+    setUser(withAvatar);
+    localStorage.setItem('homematch_token', newToken);
+    localStorage.setItem('homematch_user', JSON.stringify(withAvatar));
+    return withAvatar;
+  };
+
   const registerUser = async (userData) => {
     try {
       const res = await api.post('/auth/register', userData);
       if (res.data?.success) {
-        const { token: newToken, user: newUser } = res.data;
-        const withAvatar = attachSavedAvatar(newUser);
-        setToken(newToken);
-        setUser(withAvatar);
-        localStorage.setItem('homematch_token', newToken);
-        localStorage.setItem('homematch_user', JSON.stringify(withAvatar));
+        const savedUser = persistSession(res.data.token, res.data.user);
         showSuccess(res.data.message || 'Account created successfully!');
-        return { success: true, user: withAvatar };
+        return { success: true, user: savedUser };
       }
       return { success: false, message: res.data?.message || 'Registration failed' };
     } catch (error) {
-      const message = error.response?.data?.message || error.message || 'Registration failed. Check network or server.';
+      const message = error.response?.data?.message || error.message || 'Registration failed. Check server connection.';
       showError(message);
       return { success: false, message };
     }
   };
 
-  /**
-   * Login API call
-   */
   const loginUser = async (credentials) => {
     try {
       const res = await api.post('/auth/login', credentials);
       if (res.data?.success) {
-        const { token: newToken, user: loggedUser } = res.data;
-        const withAvatar = attachSavedAvatar(loggedUser);
-        setToken(newToken);
-        setUser(withAvatar);
-        localStorage.setItem('homematch_token', newToken);
-        localStorage.setItem('homematch_user', JSON.stringify(withAvatar));
+        const savedUser = persistSession(res.data.token, res.data.user);
         showSuccess(res.data.message || 'Logged in successfully!');
-        return { success: true, user: withAvatar };
+        return { success: true, user: savedUser };
       }
       return { success: false, message: res.data?.message || 'Login failed' };
     } catch (error) {
@@ -114,59 +124,26 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  /**
-   * Logout user & clear tokens
-   */
   const logoutUser = useCallback(() => {
     localStorage.removeItem('homematch_token');
     localStorage.removeItem('homematch_user');
+    clearLegacyCaches();
     setUser(null);
     setToken(null);
     showInfo('Logged out of HomeMatch.');
   }, [showInfo]);
 
   /**
-   * Demo Viva Quick Login
+   * Test account quick login — authenticates strictly via POST /api/auth/login
    */
-  const demoLogin = (role = 'tenant') => {
-    let mockProfile;
-    if (role === 'admin') {
-      mockProfile = {
-        id: 1,
-        name: 'System Administrator',
-        email: 'admin@homematch.bd',
-        phone: '01700000000',
-        role: 'admin',
-        is_verified: true
-      };
-    } else if (role === 'owner') {
-      mockProfile = {
-        id: 7,
-        name: 'Engr. Mofazzal Hossain',
-        email: 'mofazzal@gmail.com',
-        phone: '01711223344',
-        role: 'owner',
-        is_verified: true
-      };
-    } else {
-      mockProfile = {
-        id: 2,
-        name: 'Tanvir Ahmed',
-        email: 'tanvir@homematch.bd',
-        phone: '01712345678',
-        role: 'tenant',
-        is_verified: true
-      };
-    }
-
-    const mockJwt = 'mock_demo_jwt_token_for_viva';
-    const withAvatar = attachSavedAvatar(mockProfile);
-    setUser(withAvatar);
-    setToken(mockJwt);
-    localStorage.setItem('homematch_token', mockJwt);
-    localStorage.setItem('homematch_user', JSON.stringify(withAvatar));
-    showSuccess(`Logged in as Demo ${role.toUpperCase()}!`);
-    return withAvatar;
+  const demoLogin = async (role = 'tenant') => {
+    const emailByRole = {
+      admin: 'admin@homematch.bd',
+      owner: 'mofazzal@gmail.com',
+      tenant: 'tanvir@homematch.bd'
+    };
+    const email = emailByRole[role] || emailByRole.tenant;
+    return loginUser({ email, password: 'password123' });
   };
 
   const updateAvatar = (avatarDataUrl) => {
@@ -191,18 +168,28 @@ export const AuthProvider = ({ children }) => {
     showSuccess(avatarDataUrl ? 'Profile picture updated.' : 'Profile picture removed.');
   };
 
+  const refreshUser = (partialUser) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, ...partialUser };
+      localStorage.setItem('homematch_user', JSON.stringify(updated));
+      return updated;
+    });
+  };
+
   return (
     <AuthContext.Provider
       value={{
         user,
         token,
         loading,
-        isAuthenticated: !!user,
+        isAuthenticated: Boolean(user && token),
         register: registerUser,
         login: loginUser,
         logout: logoutUser,
         demoLogin,
-        updateAvatar
+        updateAvatar,
+        refreshUser
       }}
     >
       {children}

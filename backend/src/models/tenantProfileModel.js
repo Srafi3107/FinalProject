@@ -46,6 +46,7 @@ const formatTenantProfile = (row) => {
     gender: row.gender,
     occupation: row.occupation,
     institution: row.institution,
+    university: row.institution,
     bio: row.bio,
     completeness,
     housingPreferences: {

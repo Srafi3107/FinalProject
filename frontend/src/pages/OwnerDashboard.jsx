@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { mockRequests, defaultOwnerProfile } from '../data/mockData';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import listingService from '../services/listingService';
 import requestService from '../services/requestService';
 import MyListingsTable from '../components/owner/MyListingsTable';
@@ -12,89 +12,89 @@ import './OwnerDashboard.css';
 
 const OwnerDashboard = () => {
   const { user, updateAvatar } = useAuth();
+  const { showSuccess, showError } = useToast();
+
   const [activeTab, setActiveTab] = useState('listings');
   const [ownerListings, setOwnerListings] = useState([]);
   const [loadingListings, setLoadingListings] = useState(true);
-  const [requests, setRequests] = useState(mockRequests);
+  const [requests, setRequests] = useState([]);
   const [editingListing, setEditingListing] = useState(null);
-  const [toastMessage, setToastMessage] = useState(null);
-
-  const showToast = (msg) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
-  };
 
   const fetchOwnerData = useCallback(async () => {
     setLoadingListings(true);
-    const [listingsRes, requestsRes] = await Promise.all([
-      listingService.getMyListings(),
-      requestService.getOwnerRequests()
-    ]);
-    setOwnerListings(listingsRes.listings);
-    if (requestsRes?.requests) {
-      setRequests(requestsRes.requests);
+    try {
+      const [listingsRes, requestsRes] = await Promise.all([
+        listingService.getMyListings(),
+        requestService.getOwnerRequests()
+      ]);
+      setOwnerListings(listingsRes.listings || []);
+      setRequests(requestsRes.requests || []);
+    } catch (err) {
+      showError(err.response?.data?.message || 'Failed to load owner dashboard data.');
+    } finally {
+      setLoadingListings(false);
     }
-    setLoadingListings(false);
-  }, []);
+  }, [showError]);
 
   useEffect(() => {
     fetchOwnerData();
-  }, [fetchOwnerData]);
+  }, [fetchOwnerData, user?.id]);
 
   const handleAddListing = (newListing) => {
     setOwnerListings((prev) => [newListing, ...prev]);
     setActiveTab('listings');
-    showToast(`"${newListing.title}" added.`);
+    showSuccess(`"${newListing.title}" published!`);
   };
 
   const handleSaveEdit = (updatedListing) => {
     setOwnerListings((prev) =>
       prev.map((l) => (l.id === updatedListing.id ? updatedListing : l))
     );
-    showToast(`Listing #${updatedListing.id} updated.`);
+    showSuccess(`Listing #${updatedListing.id} updated.`);
   };
 
   const handleDeleteListing = async (listingId) => {
-    if (window.confirm('Are you sure you want to delete this listing?')) {
-      try {
-        await listingService.deleteListing(listingId);
-      } catch (err) {
-        console.warn('[OwnerDashboard] Delete API call error or offline:', err.message);
-      }
+    if (!window.confirm('Are you sure you want to delete this listing?')) return;
+    try {
+      await listingService.deleteListing(listingId);
       setOwnerListings((prev) => prev.filter((l) => l.id !== listingId));
-      showToast(`Listing #${listingId} removed.`);
+      showSuccess(`Listing #${listingId} removed.`);
+    } catch (err) {
+      showError(err.response?.data?.message || 'Could not delete listing.');
     }
   };
 
   const handleToggleRented = async (listingId) => {
-    const target = ownerListings.find(l => l.id === listingId);
-    const nextStatus = target?.isAvailable ? 'rented' : 'available';
-
+    const target = ownerListings.find((l) => l.id === listingId);
+    if (!target) return;
+    const nextStatus = target.isAvailable ? 'rented' : 'available';
     try {
       await listingService.toggleStatus(listingId, nextStatus);
+      setOwnerListings((prev) =>
+        prev.map((l) =>
+          l.id === listingId
+            ? { ...l, isAvailable: nextStatus === 'available', status: nextStatus }
+            : l
+        )
+      );
+      showSuccess(`Listing #${listingId} marked as ${nextStatus === 'available' ? 'Available' : 'Rented Out'}.`);
     } catch (err) {
-      console.warn('[OwnerDashboard] Toggle status API error or offline:', err.message);
+      showError(err.response?.data?.message || 'Could not update listing status.');
     }
-
-    setOwnerListings((prev) =>
-      prev.map((l) => {
-        if (l.id === listingId) {
-          const nextState = !l.isAvailable;
-          showToast(
-            `Listing #${listingId} marked as ${nextState ? 'Available' : 'Rented Out'}.`
-          );
-          return { ...l, isAvailable: nextState, status: nextStatus };
-        }
-        return l;
-      })
-    );
   };
 
   const handleUpdateRequestStatus = async (requestId, newStatus) => {
-    await requestService.updateStatus(requestId, newStatus);
-    setRequests((prev) =>
-      prev.map((r) => (r.id === requestId ? { ...r, status: newStatus } : r))
-    );
+    try {
+      const res = await requestService.updateStatus(requestId, newStatus);
+      if (res.success) {
+        setRequests((prev) =>
+          prev.map((r) => (r.id === requestId ? { ...r, status: newStatus } : r))
+        );
+        showSuccess(`Request #${requestId} marked as ${newStatus}.`);
+      }
+    } catch (err) {
+      showError(err.response?.data?.message || 'Could not update request status.');
+    }
   };
 
   const totalListings = ownerListings.length;
@@ -104,16 +104,10 @@ const OwnerDashboard = () => {
 
   return (
     <div className="owner-dashboard-page">
-      {toastMessage && (
-        <div className="owner-floating-toast">
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
       <div className="container">
         <div className="owner-top-header">
           <div>
-            <h1>Owner Portal — {defaultOwnerProfile.name}</h1>
+            <h1>Owner Portal — {user?.name || 'Owner'}</h1>
             <p className="text-muted">Manage your property listings and respond to tenant inquiries.</p>
           </div>
 
@@ -214,25 +208,27 @@ const OwnerDashboard = () => {
               <div className="card dashboard-card">
                 <div className="card-header-row">
                   <h2 className="card-title">Owner Profile</h2>
-                  <span className="badge badge-success">NID Verified</span>
+                  {user?.is_verified ? (
+                    <span className="badge badge-success">Verified</span>
+                  ) : (
+                    <span className="badge badge-warning">Unverified</span>
+                  )}
                 </div>
 
                 <div className="profile-view-stack">
                   <div style={{ marginBottom: '1.25rem' }}>
                     <ProfilePhotoPicker
-                      name={user?.name || defaultOwnerProfile.name}
+                      name={user?.name || 'Owner'}
                       currentAvatar={user?.avatar || ''}
                       onChangeAvatar={updateAvatar}
                     />
                   </div>
                   <div className="profile-avatar-row">
                     <div className="profile-info-header">
-                      <h3>{user?.name || defaultOwnerProfile.name}</h3>
-                      <p className="text-muted">Member since {defaultOwnerProfile.memberSince}</p>
+                      <h3>{user?.name}</h3>
                       <div className="profile-contacts">
-                        <span>Email: {user?.email || defaultOwnerProfile.email}</span>
-                        <span>Phone: {user?.phone || defaultOwnerProfile.phone}</span>
-                        <span>Dhaka, Bangladesh</span>
+                        <span>Email: {user?.email}</span>
+                        <span>Phone: {user?.phone}</span>
                       </div>
                     </div>
                   </div>
